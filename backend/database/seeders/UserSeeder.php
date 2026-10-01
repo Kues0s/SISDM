@@ -10,6 +10,7 @@ use App\Models\UnitKerja;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class UserSeeder extends Seeder
 {
@@ -32,7 +33,10 @@ class UserSeeder extends Seeder
         $pangkatPembina = PangkatGolongan::where('GOLONGAN_RUANG', 'IV/a')->first();
 
         // Read dev password from environment variable (fallback if not set)
-        $devPassword = env('SEED_DEV_PASSWORD', 'PasswordDev123!');
+        $devPassword = env('SEED_DEV_PASSWORD');
+        if (empty($devPassword)) {
+            throw new RuntimeException('SEED_DEV_PASSWORD belum diisi di .env');
+        }
         $hashedPassword = Hash::make($devPassword);
 
         // 1. Akun Admin Kepegawaian

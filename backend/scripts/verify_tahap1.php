@@ -28,7 +28,10 @@ if (!$admin) {
     $results[] = ['TEST' => 'Hash::check (admin)', 'RESULT' => 'GAGAL — user tidak ditemukan'];
     $pass = false;
 } else {
-    $devPassword = env('SEED_DEV_PASSWORD', 'PasswordDev123!');
+    $devPassword = env('SEED_DEV_PASSWORD');
+    if (empty($devPassword)) {
+       throw new RuntimeException('SEED_DEV_PASSWORD belum diisi di .env');
+    }
     $ok = Hash::check($devPassword, $admin->PASSWORD);
     $results[] = ['TEST' => 'Hash::check (admin)', 'RESULT' => $ok ? 'SUKSES' : 'GAGAL'];
     if (!$ok) $pass = false;
