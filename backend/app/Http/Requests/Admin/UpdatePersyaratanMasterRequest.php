@@ -15,7 +15,7 @@ class UpdatePersyaratanMasterRequest extends FormRequest
     {
         return [
             'id_layanan'       => ['sometimes', 'required', 'integer', 'exists:JENIS_LAYANAN,ID_LAYANAN'],
-            'nama_persyaratan' => ['sometimes', 'required', 'string', 'max:150'],
+            'nama_persyaratan' => ['sometimes', 'required', 'string', 'max:128'],
             'wajib'            => ['sometimes', 'required', 'boolean'],
             'urutan'           => ['sometimes', 'required', 'integer', 'min:1'],
         ];
@@ -27,7 +27,7 @@ class UpdatePersyaratanMasterRequest extends FormRequest
             'id_layanan.required'       => 'Layanan tidak boleh kosong.',
             'id_layanan.exists'         => 'Layanan tidak ditemukan.',
             'nama_persyaratan.required' => 'Nama persyaratan tidak boleh kosong.',
-            'nama_persyaratan.max'      => 'Nama persyaratan maksimal 150 karakter.',
+            'nama_persyaratan.max'      => 'Nama persyaratan maksimal 128 karakter.',
             'wajib.required'            => 'Status wajib harus ditentukan (0 atau 1).',
             'wajib.boolean'             => 'Status wajib harus berupa boolean (0 atau 1).',
             'urutan.required'           => 'Nomor urutan tidak boleh kosong.',
