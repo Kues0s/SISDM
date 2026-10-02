@@ -14,6 +14,7 @@ class JenisLayanan extends Model
         'KODE_LAYANAN',
         'NAMA_LAYANAN',
         'KATEGORI',
+        'STATUS_LAYANAN',
     ];
 
     public function periodePengajuan()

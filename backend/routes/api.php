@@ -1,8 +1,98 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\JabatanController;
+use App\Http\Controllers\Api\V1\JenisLayananController;
+use App\Http\Controllers\Api\V1\LogAktivitasController;
+use App\Http\Controllers\Api\V1\PangkatGolonganController;
+use App\Http\Controllers\Api\V1\PegawaiController;
+use App\Http\Controllers\Api\V1\PeriodePengajuanController;
+use App\Http\Controllers\Api\V1\PersyaratanMasterController;
+use App\Http\Controllers\Api\V1\RiwayatController;
+use App\Http\Controllers\Api\V1\UnitKerjaController;
+use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+/*
+|--------------------------------------------------------------------------
+| API Routes - SiSDM Kepegawaian BNNP Kalsel
+|--------------------------------------------------------------------------
+| Seluruh endpoint bisnis menggunakan prefix /api/v1.
+| Autentikasi SPA cookie Sanctum menggunakan /sanctum/csrf-cookie (di luar prefix).
+| Tidak ada endpoint DELETE untuk data apa pun.
+*/
+
+Route::prefix('v1')->group(function () {
+
+    // 1. Autentikasi Terbuka (Public)
+    Route::post('/auth/login', [AuthController::class, 'login']);
+
+    // 2. Endpoint Memerlukan Sesi Sah (Semua Role)
+    Route::middleware('auth:sanctum')->group(function () {
+
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::patch('/me/password', [AuthController::class, 'updatePassword']);
+        Route::get('/me/pegawai', [AuthController::class, 'mePegawai']);
+
+        // Master data dapat dibaca oleh semua role yang terautentikasi
+        Route::get('/unit-kerja', [UnitKerjaController::class, 'index']);
+        Route::get('/jabatan', [JabatanController::class, 'index']);
+        Route::get('/pangkat-golongan', [PangkatGolonganController::class, 'index']);
+        Route::get('/jenis-layanan', [JenisLayananController::class, 'index']);
+        Route::get('/persyaratan-master', [PersyaratanMasterController::class, 'index']);
+        Route::get('/periode-pengajuan', [PeriodePengajuanController::class, 'index']);
+
+        // 3. Endpoint Khusus Admin (ADMN)
+        Route::middleware('role:ADMN')->group(function () {
+
+            // Manajemen Akun Pengguna
+            Route::get('/users', [UserController::class, 'index']);
+            Route::post('/users', [UserController::class, 'store']);
+            Route::patch('/users/{id}', [UserController::class, 'update']);
+            Route::post('/users/{id}/reset-password', [UserController::class, 'resetPassword']);
+
+            // Manajemen Pegawai
+            Route::get('/pegawai', [PegawaiController::class, 'index']);
+            Route::post('/pegawai', [PegawaiController::class, 'store']);
+            Route::get('/pegawai/{id}', [PegawaiController::class, 'show']);
+            Route::patch('/pegawai/{id}', [PegawaiController::class, 'update']);
+
+            // Riwayat Jabatan (per pegawai)
+            Route::get('/pegawai/{id}/riwayat-jabatan', [RiwayatController::class, 'indexJabatan']);
+            Route::post('/pegawai/{id}/riwayat-jabatan', [RiwayatController::class, 'storeJabatan']);
+
+            // Riwayat Pangkat (per pegawai)
+            Route::get('/pegawai/{id}/riwayat-pangkat', [RiwayatController::class, 'indexPangkat']);
+            Route::post('/pegawai/{id}/riwayat-pangkat', [RiwayatController::class, 'storePangkat']);
+
+            // Perubahan riwayat via ID riwayat
+            Route::patch('/riwayat-jabatan/{id}', [RiwayatController::class, 'updateJabatan']);
+            Route::patch('/riwayat-pangkat/{id}', [RiwayatController::class, 'updatePangkat']);
+
+            // Master Data (tulis - hanya Admin)
+            Route::post('/unit-kerja', [UnitKerjaController::class, 'store']);
+            Route::patch('/unit-kerja/{id}', [UnitKerjaController::class, 'update']);
+
+            Route::post('/jabatan', [JabatanController::class, 'store']);
+            Route::patch('/jabatan/{id}', [JabatanController::class, 'update']);
+
+            Route::post('/pangkat-golongan', [PangkatGolonganController::class, 'store']);
+            Route::patch('/pangkat-golongan/{id}', [PangkatGolonganController::class, 'update']);
+
+            Route::post('/jenis-layanan', [JenisLayananController::class, 'store']);
+            Route::patch('/jenis-layanan/{id}', [JenisLayananController::class, 'update']);
+
+            Route::post('/persyaratan-master', [PersyaratanMasterController::class, 'store']);
+            Route::patch('/persyaratan-master/{id}', [PersyaratanMasterController::class, 'update']);
+
+            // Periode Pengajuan (tulis - hanya Admin)
+            Route::post('/periode-pengajuan', [PeriodePengajuanController::class, 'store']);
+            Route::post('/periode-pengajuan/{id}/buka', [PeriodePengajuanController::class, 'buka']);
+            Route::post('/periode-pengajuan/{id}/tutup', [PeriodePengajuanController::class, 'tutup']);
+
+            // Log Aktivitas
+            Route::get('/log-aktivitas', [LogAktivitasController::class, 'index']);
+        });
+    });
+});

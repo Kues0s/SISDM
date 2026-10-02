@@ -14,6 +14,8 @@ class PeriodePengajuan extends Model
         'ID_LAYANAN',
         'NAMA_PERIODE',
         'TAHUN',
+        'STATUS_PERIODE',
+        'DITUTUP_PADA',
     ];
 
     protected function casts(): array

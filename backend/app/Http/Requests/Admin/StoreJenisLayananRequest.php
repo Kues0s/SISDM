@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use App\Enums\StatusLayanan;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StoreJenisLayananRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->role?->KODE_ROLE === 'ADMN';
+    }
+
+    public function rules(): array
+    {
+        return [
+            'kode_layanan'   => ['required', 'string', 'max:8', 'unique:JENIS_LAYANAN,KODE_LAYANAN'],
+            'nama_layanan'   => ['required', 'string', 'max:64'],
+            'kategori'       => ['nullable', 'string', 'max:128'],
+            'status_layanan' => ['required', Rule::in(StatusLayanan::values())],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'kode_layanan.required'   => 'Kode layanan wajib diisi.',
+            'kode_layanan.unique'     => 'Kode layanan sudah digunakan.',
+            'kode_layanan.max'        => 'Kode layanan maksimal 8 karakter.',
+            'nama_layanan.required'   => 'Nama layanan wajib diisi.',
+            'nama_layanan.max'        => 'Nama layanan maksimal 64 karakter.',
+            'kategori.max'            => 'Kategori layanan maksimal 128 karakter.',
+            'status_layanan.required' => 'Status layanan wajib diisi.',
+            'status_layanan.in'       => 'Status layanan harus bernilai aktif atau nonaktif.',
+        ];
+    }
+}

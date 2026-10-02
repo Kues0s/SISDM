@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreRiwayatJabatanRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->role?->KODE_ROLE === 'ADMN';
+    }
+
+    public function rules(): array
+    {
+        return [
+            'id_jabatan'  => ['required', 'integer', 'exists:JABATAN,ID_JABATAN'],
+            'tmt_jabatan' => ['required', 'date_format:Y-m-d'],
+            'nomer_sk'    => ['required', 'string', 'max:100'],
+            'tanggal_sk'  => ['required', 'date_format:Y-m-d'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'id_jabatan.required'         => 'Jabatan wajib dipilih.',
+            'id_jabatan.exists'           => 'Jabatan tidak ditemukan.',
+            'tmt_jabatan.required'        => 'TMT jabatan wajib diisi.',
+            'tmt_jabatan.date_format'     => 'Format TMT jabatan harus YYYY-MM-DD.',
+            'nomer_sk.required'           => 'Nomor SK wajib diisi.',
+            'nomer_sk.max'                => 'Nomor SK maksimal 100 karakter.',
+            'tanggal_sk.required'         => 'Tanggal SK wajib diisi.',
+            'tanggal_sk.date_format'      => 'Format tanggal SK harus YYYY-MM-DD.',
+        ];
+    }
+}
