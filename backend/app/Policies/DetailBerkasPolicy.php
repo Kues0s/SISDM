@@ -8,15 +8,29 @@ use App\Models\User;
 class DetailBerkasPolicy
 {
     /**
-     * Kerangka Policy untuk DetailBerkas (akan diimplementasikan pada Tahap 3-4).
+     * Pemilik pengajuan, Admin, atau Verifikator boleh lihat/download.
      */
     public function view(User $user, DetailBerkas $detailBerkas): bool
     {
-        return false;
+        return $this->canAccess($user, $detailBerkas);
     }
 
     public function download(User $user, DetailBerkas $detailBerkas): bool
     {
-        return false;
+        return $this->canAccess($user, $detailBerkas);
+    }
+
+    private function canAccess(User $user, DetailBerkas $detailBerkas): bool
+    {
+        if (in_array($user->role?->KODE_ROLE, ['ADMN', 'VRFK'])) {
+            return true;
+        }
+        // Load chain: detailBerkas -> persyaratanPengajuan -> pengajuan
+        $detailBerkas->loadMissing('persyaratanPengajuan.pengajuan');
+        $pengajuan = $detailBerkas->persyaratanPengajuan?->pengajuan;
+        if (!$pengajuan || !$user->pegawai) {
+            return false;
+        }
+        return (int) $user->pegawai->ID_PEGAWAI === (int) $pengajuan->ID_PEGAWAI;
     }
 }

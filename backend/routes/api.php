@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BerkasController;
 use App\Http\Controllers\Api\V1\JabatanController;
 use App\Http\Controllers\Api\V1\JenisLayananController;
 use App\Http\Controllers\Api\V1\LogAktivitasController;
 use App\Http\Controllers\Api\V1\PangkatGolonganController;
 use App\Http\Controllers\Api\V1\PegawaiController;
+use App\Http\Controllers\Api\V1\PengajuanController;
 use App\Http\Controllers\Api\V1\PeriodePengajuanController;
 use App\Http\Controllers\Api\V1\PersyaratanMasterController;
 use App\Http\Controllers\Api\V1\RiwayatController;
@@ -43,7 +45,20 @@ Route::prefix('v1')->group(function () {
         Route::get('/persyaratan-master', [PersyaratanMasterController::class, 'index']);
         Route::get('/periode-pengajuan', [PeriodePengajuanController::class, 'index']);
 
-        // 3. Endpoint Khusus Admin (ADMN)
+        // 3. Pengajuan KGB (otorisasi di controller)
+        Route::get('/pengajuan', [PengajuanController::class, 'index']);
+        Route::post('/pengajuan', [PengajuanController::class, 'store']);
+        Route::get('/pengajuan/{id}', [PengajuanController::class, 'show']);
+        Route::patch('/pengajuan/{id}/detail-kgb', [PengajuanController::class, 'updateDetailKgb']);
+        Route::post('/pengajuan/{id}/submit', [PengajuanController::class, 'submit']);
+        Route::post('/pengajuan/{id}/resubmit', [PengajuanController::class, 'resubmit']);
+        Route::get('/pengajuan/{id}/timeline', [PengajuanController::class, 'timeline']);
+
+        // Berkas
+        Route::post('/pengajuan/{pengajuanId}/items/{itemId}/berkas', [BerkasController::class, 'upload']);
+        Route::get('/berkas/{id}/download', [BerkasController::class, 'download']);
+
+        // 4. Endpoint Khusus Admin (ADMN)
         Route::middleware('role:ADMN')->group(function () {
 
             // Manajemen Akun Pengguna

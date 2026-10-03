@@ -8,25 +8,63 @@ use App\Models\User;
 class PengajuanPolicy
 {
     /**
-     * Kerangka Policy untuk Pengajuan (akan diimplementasikan pada Tahap 3-4).
+     * Pegawai lihat daftar pengajuan milik sendiri.
+     * Admin & Verifikator lihat semua.
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->pegawai !== null || in_array($user->role?->KODE_ROLE, ['ADMN', 'VRFK']);
     }
 
+    /**
+     * Pemilik, Admin, atau Verifikator boleh lihat detail.
+     */
     public function view(User $user, Pengajuan $pengajuan): bool
     {
-        return false;
+        if (in_array($user->role?->KODE_ROLE, ['ADMN', 'VRFK'])) {
+            return true;
+        }
+        return $user->pegawai && (int) $user->pegawai->ID_PEGAWAI === (int) $pengajuan->ID_PEGAWAI;
     }
 
+    /**
+     * Hanya pegawai yang punya data pegawai boleh buat pengajuan.
+     */
     public function create(User $user): bool
     {
-        return false;
+        return $user->role?->KODE_ROLE === 'PGWI' && $user->pegawai !== null;
     }
 
+    /**
+     * Hanya pemilik pada status draft atau perlu_perbaikan.
+     */
     public function update(User $user, Pengajuan $pengajuan): bool
     {
-        return false;
+        if (!$user->pegawai || (int) $user->pegawai->ID_PEGAWAI !== (int) $pengajuan->ID_PEGAWAI) {
+            return false;
+        }
+        return in_array($pengajuan->STATUS_PENGAJUAN, ['draft', 'perlu_perbaikan']);
+    }
+
+    /**
+     * Submit: pemilik pada status draft.
+     */
+    public function submit(User $user, Pengajuan $pengajuan): bool
+    {
+        if (!$user->pegawai || (int) $user->pegawai->ID_PEGAWAI !== (int) $pengajuan->ID_PEGAWAI) {
+            return false;
+        }
+        return $pengajuan->STATUS_PENGAJUAN === 'draft';
+    }
+
+    /**
+     * Resubmit: pemilik pada status perlu_perbaikan.
+     */
+    public function resubmit(User $user, Pengajuan $pengajuan): bool
+    {
+        if (!$user->pegawai || (int) $user->pegawai->ID_PEGAWAI !== (int) $pengajuan->ID_PEGAWAI) {
+            return false;
+        }
+        return $pengajuan->STATUS_PENGAJUAN === 'perlu_perbaikan';
     }
 }
