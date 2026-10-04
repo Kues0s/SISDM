@@ -67,4 +67,32 @@ class PengajuanPolicy
         }
         return $pengajuan->STATUS_PENGAJUAN === 'perlu_perbaikan';
     }
+
+    /**
+     * Verifikator boleh mulai verifikasi: role VRFK dan bukan pemilik.
+     */
+    public function verify(User $user, Pengajuan $pengajuan): bool
+    {
+        if ($user->role?->KODE_ROLE !== 'VRFK') {
+            return false;
+        }
+        if ($user->pegawai && (int) $user->pegawai->ID_PEGAWAI === (int) $pengajuan->ID_PEGAWAI) {
+            return false;
+        }
+        return $pengajuan->STATUS_PENGAJUAN === 'diajukan';
+    }
+
+    /**
+     * Verifikator boleh membuat keputusan.
+     */
+    public function decide(User $user, Pengajuan $pengajuan): bool
+    {
+        if ($user->role?->KODE_ROLE !== 'VRFK') {
+            return false;
+        }
+        if ($user->pegawai && (int) $user->pegawai->ID_PEGAWAI === (int) $pengajuan->ID_PEGAWAI) {
+            return false;
+        }
+        return $pengajuan->STATUS_PENGAJUAN === 'sedang_diverifikasi';
+    }
 }

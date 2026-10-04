@@ -4,7 +4,9 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BerkasController;
 use App\Http\Controllers\Api\V1\JabatanController;
 use App\Http\Controllers\Api\V1\JenisLayananController;
+use App\Http\Controllers\Api\V1\LaporanController;
 use App\Http\Controllers\Api\V1\LogAktivitasController;
+use App\Http\Controllers\Api\V1\NotifikasiController;
 use App\Http\Controllers\Api\V1\PangkatGolonganController;
 use App\Http\Controllers\Api\V1\PegawaiController;
 use App\Http\Controllers\Api\V1\PengajuanController;
@@ -13,6 +15,7 @@ use App\Http\Controllers\Api\V1\PersyaratanMasterController;
 use App\Http\Controllers\Api\V1\RiwayatController;
 use App\Http\Controllers\Api\V1\UnitKerjaController;
 use App\Http\Controllers\Api\V1\UserController;
+use App\Http\Controllers\Api\V1\VerifikasiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -58,7 +61,21 @@ Route::prefix('v1')->group(function () {
         Route::post('/pengajuan/{pengajuanId}/items/{itemId}/berkas', [BerkasController::class, 'upload']);
         Route::get('/berkas/{id}/download', [BerkasController::class, 'download']);
 
-        // 4. Endpoint Khusus Admin (ADMN)
+        // 4. Verifikasi (otorisasi di controller, role VRFK)
+        Route::get('/verifikasi/pengajuan', [VerifikasiController::class, 'antrean']);
+        Route::post('/verifikasi/pengajuan/{id}/mulai', [VerifikasiController::class, 'mulai']);
+        Route::patch('/verifikasi/berkas/{id}', [VerifikasiController::class, 'verifikasiBerkas']);
+        Route::post('/verifikasi/pengajuan/{id}/keputusan', [VerifikasiController::class, 'keputusan']);
+
+        // Laporan (role VRFK)
+        Route::get('/laporan/kgb-disetujui', [LaporanController::class, 'index']);
+        Route::get('/laporan/kgb-disetujui/export', [LaporanController::class, 'export']);
+
+        // Notifikasi (semua role)
+        Route::get('/notifikasi', [NotifikasiController::class, 'index']);
+        Route::patch('/notifikasi/{id}/dibaca', [NotifikasiController::class, 'tandaiDibaca']);
+
+        // 5. Endpoint Khusus Admin (ADMN)
         Route::middleware('role:ADMN')->group(function () {
 
             // Manajemen Akun Pengguna

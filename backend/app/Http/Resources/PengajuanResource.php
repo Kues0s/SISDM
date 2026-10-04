@@ -42,6 +42,10 @@ class PengajuanResource extends JsonResource
                 ? ['update_kgb', 'upload_revision', 'resubmit']
                 : [],
 
+            StatusPengajuan::DIAJUKAN->value, StatusPengajuan::DIAJUKAN => ['mulai_verifikasi'],
+
+            StatusPengajuan::SEDANG_DIVERIFIKASI->value, StatusPengajuan::SEDANG_DIVERIFIKASI => ['verifikasi_berkas', 'buat_keputusan'],
+
             default => [],
         };
     }
