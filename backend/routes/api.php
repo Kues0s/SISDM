@@ -74,6 +74,7 @@ Route::prefix('v1')->group(function () {
 
         // Notifikasi (semua role)
         Route::get('/notifikasi', [NotifikasiController::class, 'index']);
+        Route::patch('/notifikasi/baca-semua', [NotifikasiController::class, 'tandaiSemuaDibaca']);
         Route::patch('/notifikasi/{id}/dibaca', [NotifikasiController::class, 'tandaiDibaca']);
 
         // Dashboard (semua role sesuai hak akses)
