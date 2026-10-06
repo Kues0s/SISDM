@@ -34,12 +34,13 @@ export default function Login() {
 
   return (
     <div className="login-container">
-      <div className="login-overlay" />
+      <div className="login-overlay"/>
+      
+      <div className="login-logo-external">
+        <img src="/logo.png" alt="Logo BNNP" className="login-logo-img-external" />
+      </div>
+
       <div className="login-card">
-        <div className="login-logo">
-          <img src="/logo-bnn.png" alt="Logo BNN" className="login-logo-img" onError={(e) => { e.target.style.display = 'none'; }} />
-        </div>
-        
         <div className="login-header">
           <h1>Masuk</h1>
           <p>Silakan masukkan kredensial BNNP Kalimantan Selatan</p>

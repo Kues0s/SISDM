@@ -3,6 +3,7 @@
   position: relative;
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   background-color: #1a3a52;
@@ -10,6 +11,8 @@
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
+  gap: 20px;
+  padding: 40px 20px;
 }
 
 .login-overlay {
@@ -17,6 +20,33 @@
   inset: 0;
   background: linear-gradient(135deg, rgba(8, 26, 71, 0.85) 0%, rgba(8, 26, 71, 0.7) 50%, rgba(8, 26, 71, 0.5) 100%);
   z-index: 1;
+}
+
+/* External Logo - Outside Card */
+.login-logo-external {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: slideDown 0.5s ease-out;
+}
+
+.login-logo-img-external {
+  width: 130px;
+  height: 130px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Login Card */
@@ -29,7 +59,6 @@
   padding: 32px 36px;
   border-radius: var(--radius-md);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35), 0 8px 16px rgba(0, 0, 0, 0.15);
-  margin: 20px;
   animation: slideUp 0.5s ease-out;
 }
 
@@ -44,24 +73,18 @@
   }
 }
 
-/* Logo */
+/* Remove old logo styles */
 .login-logo {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 24px;
-  min-height: 0;
+  display: none;
 }
 
 .login-logo-img {
-  height: 70px;
-  width: auto;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
+  display: none;
 }
 
 /* Header */
 .login-header {
-  text-align: left;
+  text-align: center;
   margin-bottom: 20px;
 }
 
@@ -219,6 +242,16 @@
 
 /* Responsive */
 @media (max-width: 480px) {
+  .login-container {
+    padding: 30px 20px;
+    gap: 16px;
+  }
+
+  .login-logo-img-external {
+    width: 100px;
+    height: 100px;
+  }
+
   .login-card {
     max-width: 100%;
     padding: 28px 24px;
@@ -226,10 +259,6 @@
 
   .login-header h1 {
     font-size: 24px;
-  }
-
-  .login-logo-img {
-    height: 60px;
   }
 
   .btn-login {
