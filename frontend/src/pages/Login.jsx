@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Lock, LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './Login.css';
 
@@ -40,9 +39,10 @@ export default function Login() {
         <div className="login-logo">
           <img src="/logo-bnn.png" alt="Logo BNN" className="login-logo-img" onError={(e) => { e.target.style.display = 'none'; }} />
         </div>
+        
         <div className="login-header">
           <h1>Masuk</h1>
-          <p>Sistem Informasi SDM BNNP Kalimantan Selatan</p>
+          <p>Silakan masukkan kredensial BNNP Kalimantan Selatan</p>
         </div>
 
         <form onSubmit={handleLogin} className="login-form">
@@ -50,17 +50,15 @@ export default function Login() {
 
           <div className="form-group">
             <label htmlFor="nip">NIP/NRP</label>
-            <div className="input-with-icon">
-              <User className="icon" size={18} />
-              <input
-                id="nip"
-                type="text"
-                placeholder="Masukkan NIP/NRP"
-                value={nip}
-                onChange={(e) => setNip(e.target.value)}
-                required
-              />
-            </div>
+            <input
+              id="nip"
+              type="text"
+              placeholder="Masukkan NIP/NRP"
+              value={nip}
+              onChange={(e) => setNip(e.target.value)}
+              required
+              className="form-input"
+            />
           </div>
 
           <div className="form-group">
@@ -68,21 +66,19 @@ export default function Login() {
               <label htmlFor="password">Password</label>
               <a href="#" className="forgot-password">Lupa password?</a>
             </div>
-            <div className="input-with-icon">
-              <Lock className="icon" size={18} />
-              <input
-                id="password"
-                type="password"
-                placeholder="Masukkan Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+            <input
+              id="password"
+              type="password"
+              placeholder="Masukkan Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="form-input"
+            />
           </div>
 
           <button type="submit" className="btn-login">
-            Masuk <LogIn size={18} />
+            Masuk
           </button>
         </form>
 
