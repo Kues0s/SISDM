@@ -51,4 +51,23 @@ class NotifikasiController extends Controller
             'message' => 'Notifikasi berhasil ditandai sebagai dibaca.',
         ]);
     }
+
+    /**
+     * Tandai semua notifikasi milik user sebagai sudah dibaca.
+     * PATCH /notifikasi/baca-semua
+     */
+    public function tandaiSemuaDibaca(Request $request): JsonResponse
+    {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+
+        $updatedCount = Notifikasi::where('USER_ID', $user->USER_ID)
+            ->where('IS_READ', false)
+            ->update(['IS_READ' => true]);
+
+        return response()->json([
+            'message' => 'Semua notifikasi berhasil ditandai sebagai dibaca.',
+            'updated_count' => $updatedCount,
+        ]);
+    }
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BerkasController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\JabatanController;
 use App\Http\Controllers\Api\V1\JenisLayananController;
 use App\Http\Controllers\Api\V1\LaporanController;
@@ -73,7 +74,11 @@ Route::prefix('v1')->group(function () {
 
         // Notifikasi (semua role)
         Route::get('/notifikasi', [NotifikasiController::class, 'index']);
+        Route::patch('/notifikasi/baca-semua', [NotifikasiController::class, 'tandaiSemuaDibaca']);
         Route::patch('/notifikasi/{id}/dibaca', [NotifikasiController::class, 'tandaiDibaca']);
+
+        // Dashboard (semua role sesuai hak akses)
+        Route::get('/dashboard', [DashboardController::class, 'index']);
 
         // 5. Endpoint Khusus Admin (ADMN)
         Route::middleware('role:ADMN')->group(function () {
