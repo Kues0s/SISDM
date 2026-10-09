@@ -1,163 +1,65 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
+@import 'tailwindcss';
 
-:root {
-  /* BNN Brand Color Palette (from Guidelines) */
-  --bnn-royal-blue: #1D5CB0;
-  --bnn-navy-blue: #081A47;
-  --bnn-sky-blue: #4E9BEB;
-  --bnn-red: #FF3131;
-  --bnn-yellow: #F0BC43;
-  --bnn-white: #FFFFFF;
-
-  /* Primary Map */
-  --primary-50: #e8f0fe;
-  --primary-100: #d1e1fc;
-  --primary-500: var(--bnn-royal-blue);
-  --primary-600: #154687; /* darker shade for hover */
-  --primary-700: var(--bnn-navy-blue);
-
-  /* Surfaces */
-  --surface-50: #f8fafc;
-  --surface-100: #f1f5f9;
-  --surface-200: #e2e8f0;
-  --surface-800: #1e293b;
-  --surface-900: #0f172a;
-
-  /* Text */
-  --text-main: #334155;
-  --text-muted: #64748b;
-  --text-heading: var(--bnn-navy-blue);
-
-  /* Status Colors */
-  --danger-500: var(--bnn-red);
-  --success-500: #10b981;
-  --warning-500: var(--bnn-yellow);
-
-  /* Theme Defaults */
-  --bg-body: var(--surface-50);
-  --bg-card: var(--bnn-white);
-  --border-color: var(--surface-200);
-
-  /* Typography */
+/* =========================================================
+   Tema SI-SDM (palet BNN). Setiap token di sini otomatis menjadi
+   utilitas Tailwind, mis. --color-royal -> bg-royal / text-royal.
+   ========================================================= */
+@theme {
   --font-sans: 'Poppins', system-ui, -apple-system, sans-serif;
 
-  /* Shadows & Radius */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+  /* Palet merek BNN */
+  --color-royal: #1d5cb0;
+  --color-royal-dark: #154687;
+  --color-royal-100: #d1e1fc;
+  --color-royal-soft: #e3edfb;
+  --color-navy: #081a47;
+  --color-navy-soft: #e2e6f0;
+  --color-sky: #4e9bea;
+  --color-danger: #ff3131;
+  --color-gold: #f0bc43;
+
+  /* Status */
+  --color-ok: #047857;
+  --color-ok-soft: #d1fae5;
+  --color-ok-solid: #10b981;
+  --color-warn: #b45309;
+  --color-warn-soft: #fef3c7;
+  --color-warn-solid: #f59e0b;
+  --color-bad: #b91c1c;
+  --color-bad-soft: #fee2e2;
+
+  /* Permukaan & teks */
+  --color-canvas: #f0f4f8;
+  --color-surface: #f1f5f9;
+  --color-line: #e2e8f0;
+  --color-ink: #334155;
+  --color-muted: #64748b;
+
+  --radius-card: 12px;
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.05);
+
+  --animate-slide-down: slide-down 0.5s ease-out;
+  --animate-slide-up: slide-up 0.5s ease-out;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-body {
-  font-family: var(--font-sans);
-  background-color: var(--bg-body);
-  color: var(--text-main);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  body {
+    @apply bg-slate-50 font-sans text-ink antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight text-navy;
+  }
+  button, [role='button'] {
+    cursor: pointer;
+  }
 }
-
-h1, h2, h3, h4, h5, h6 {
-  color: var(--text-heading);
-  font-weight: 600;
-  letter-spacing: -0.02em; /* Poppins looks good with slight negative tracking */
-}
-
-a {
-  color: var(--primary-500);
-  text-decoration: none;
-  transition: color 0.2s;
-}
-a:hover {
-  color: var(--primary-600);
-}
-
-/* Base Utilities */
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-/* Card Component Base */
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-md);
-}
-
-/* Form Inputs */
-.input-field {
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  background: transparent;
-  color: var(--text-main);
-  transition: all 0.2s ease;
-}
-
-.input-field:focus {
-  outline: none;
-  border-color: var(--primary-500);
-  box-shadow: 0 0 0 3px var(--primary-100);
-}
-
-/* Buttons */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 20px;
-  font-weight: 600;
-  border-radius: var(--radius-sm);
-  border: none;
-  cursor: pointer;
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  transition: all 0.2s ease;
-}
-
-.btn-primary {
-  background: var(--primary-500);
-  color: white;
-}
-.btn-primary:hover {
-  background: var(--primary-600);
-  transform: translateY(-1px);
-}
-
-.btn-secondary {
-  background: var(--surface-200);
-  color: var(--text-heading);
-}
-.btn-secondary:hover {
-  background: #cbd5e1;
-}
-
-/* Layout Utilities */
-.flex { display: flex; }
-.flex-col { flex-direction: column; }
-.items-center { align-items: center; }
-.justify-center { justify-content: center; }
-.justify-between { justify-content: space-between; }
-.gap-2 { gap: 8px; }
-.gap-4 { gap: 16px; }
-.gap-6 { gap: 24px; }

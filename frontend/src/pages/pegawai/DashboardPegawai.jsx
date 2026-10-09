@@ -1,194 +1,162 @@
-import { CheckCircle, Clock, AlertCircle, FileText, Eye, Upload, RotateCcw } from 'lucide-react';
-import './DashboardPegawai.css';
+import { AlertCircle, CalendarClock, ClipboardCheck, Eye, FileText, IdCard, RotateCcw, Upload } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import useApiData from '../../hooks/useApiData';
+import { API } from '../../lib/api';
+import { formatTanggal, formatWaktu, selisihHari, LABEL_STATUS_PENGAJUAN } from '../../lib/format';
+import {
+  DashboardTemplate, Panel, WelcomeBanner, AlertBanner, Button, StatusBadge, EmptyState, PageLoading, PageError, buttonClass,
+} from '../../components/dashboard';
 
-const statusConfig = {
-  valid: { color: 'valid', label: 'Valid' },
-  perlu_perbaikan: { color: 'danger', label: 'Perlu Perbaikan' },
-  menunggu: { color: 'waiting', label: 'Menunggu' },
-};
+/** Status berkas versi terkini -> tone + label. Tidak ada berkas = belum diunggah (bukan nilai database). */
+function tampilanBerkas(berkas) {
+  if (!berkas) return { tone: 'gray', label: 'Belum Diunggah' };
+  if (berkas.status_verifikasi === 'valid') return { tone: 'green', label: 'Valid' };
+  if (berkas.status_verifikasi === 'revisi') return { tone: 'orange', label: 'Perlu Perbaikan' };
+  return { tone: 'blue', label: 'Menunggu Verifikasi' };
+}
 
-const berkasList = [
-  {
-    id: 1,
-    nama: 'Surat Keputusan (SK) Pangkat Terakhir',
-    format: 'Format PDF',
-    ukuran: '2.1 MB',
-    tanggal: '10 Agu 2026',
-    status: 'valid',
-    catatan: null,
-  },
-  {
-    id: 2,
-    nama: 'Surat Keputusan (SK) KGB Terakhir',
-    format: 'Format PDF',
-    ukuran: '1.8 MB',
-    tanggal: '10 Agu 2026',
-    status: 'valid',
-    catatan: null,
-  },
-  {
-    id: 3,
-    nama: 'Penilaian Kinerja / SKP 2 Tahun Terakhir',
-    format: 'Format PDF',
-    ukuran: '—',
-    tanggal: '—',
-    status: 'perlu_perbaikan',
-    catatan: 'Catatan Verifikator Kepegawaian: Mohon upload ulang berkas Penilaian Kinerja (SKP) dengan tanda tangan basah atasan langsung',
-    labelDitolak: true,
-  },
-  {
-    id: 4,
-    nama: 'Surat Pernyataan Melaksanakan Tugas (SPMT)',
-    format: 'Format PDF',
-    ukuran: '1.2 MB',
-    tanggal: '10 Agu 2026',
-    status: 'valid',
-    catatan: null,
-  },
-];
+function BerkasList({ items }) {
+  if (!items.length) return <EmptyState>Belum ada persyaratan pada pengajuan ini.</EmptyState>;
+  return (
+    <ul className="flex flex-col">
+      {[...items].sort((a, b) => a.urutan - b.urutan).map((item) => {
+        const berkas = item.berkas_terkini;
+        const t = tampilanBerkas(berkas);
+        const perbaikan = t.tone === 'orange';
+        return (
+          <li key={item.id_item} className="flex flex-wrap items-center justify-between gap-3 border-b border-surface py-3 last:border-0">
+            <div className="flex min-w-0 gap-3">
+              <FileText size={18} className={`mt-0.5 shrink-0 ${perbaikan ? 'text-red-500' : 'text-blue-500'}`} aria-hidden="true" />
+              <div>
+                <p className="text-sm text-navy"><strong className="font-semibold">{item.nama_persyaratan}</strong>{!item.wajib && ' (opsional)'}</p>
+                {berkas && <p className="mt-0.5 text-xs text-muted">Versi {berkas.nomer_versi} • Diunggah {formatWaktu(berkas.diunggah_pada)}</p>}
+                {perbaikan && (
+                  <p className="mt-0.5 flex items-center gap-1 text-xs text-bad">
+                    <AlertCircle size={12} aria-hidden="true" /> Catatan verifikator: {berkas.catatan || 'Mohon unggah ulang berkas ini.'}
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <StatusBadge tone={t.tone}>{t.label}</StatusBadge>
+              {berkas && (
+                <a
+                  className={buttonClass('ghost')}
+                  href={`${API}/berkas/${berkas.id_detail_berkas}/download`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Lihat berkas ${item.nama_persyaratan}`}
+                >
+                  <Eye size={15} aria-hidden="true" />
+                </a>
+              )}
+              {perbaikan && <Button to="/pegawai/pengajuan" icon={RotateCcw}>Ganti</Button>}
+              {!berkas && <Button variant="ghost" to="/pegawai/pengajuan" icon={Upload}>Unggah</Button>}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 export default function DashboardPegawai() {
+  const { user } = useAuth();
+  const dash = useApiData(`${API}/dashboard`);
+  const d = dash.data?.data;
+  const idPengajuan = d?.pengajuan_aktif?.id_pengajuan;
+  const detail = useApiData(idPengajuan ? `${API}/pengajuan/${idPengajuan}` : null);
+  const master = useApiData(`${API}/persyaratan-master`);
+
+  const tmt = d?.tmt_info;
+  const pengajuan = d?.pengajuan_aktif;
+  const sisaHari = selisihHari(tmt?.tmt_kgb_diajukan);
+  const hariKePengingat = selisihHari(tmt?.tanggal_pengingat);
+  const masukPengingat = tmt?.siap_diajukan && hariKePengingat !== null && hariKePengingat <= 0;
+  const bermasalah = pengajuan && ['perlu_perbaikan', 'ditolak'].includes(pengajuan.status_pengajuan);
+  const wajibMaster = (master.data?.data ?? []).filter((m) => m.wajib);
+  const pangkat = user.pegawai?.pangkat_golongan;
+
+  const alerts = d?.pegawai && (
+    <>
+      {!tmt.tmt_kgb_terakhir && (
+        <AlertBanner
+          tone="orange" icon={AlertCircle} badge="Data Belum Lengkap"
+          title="TMT KGB terakhir belum tercatat sehingga target pengajuan belum dapat dihitung."
+          description="Hubungi Admin Kepegawaian untuk melengkapinya."
+        />
+      )}
+      {masukPengingat && (
+        <AlertBanner
+          tone="orange" icon={CalendarClock} badge="Pengingat KGB (H-3 Bulan)" meta={`Target TMT: ${formatTanggal(tmt.tmt_kgb_diajukan)}`}
+          title={sisaHari >= 0
+            ? 'Waktu pengajuan KGB Anda sudah mendekat. Persiapkan dan ajukan berkas persyaratan sekarang.'
+            : 'Target TMT KGB Anda sudah terlewati. Segera ajukan berkas persyaratan.'}
+          action={<Button to="/pegawai/pengajuan">▶ Ajukan KGB Sekarang</Button>}
+        />
+      )}
+    </>
+  );
+
+  const stats = d?.pegawai && [
+    {
+      label: 'Pangkat / Golongan', value: pangkat?.golongan_ruang || '—', icon: IdCard, tone: 'blue', badge: 'Pangkat',
+      sub: [pangkat?.nama_pangkat, user.jabatan].filter(Boolean).join(' • ') || '—',
+    },
+    {
+      label: 'Target TMT KGB Berikutnya', value: formatTanggal(tmt.tmt_kgb_diajukan), icon: CalendarClock, tone: 'orange', badge: 'Otomatis +2 tahun', accent: true,
+      sub: sisaHari === null ? tmt.status_dasar : sisaHari >= 0 ? `Tersisa ${sisaHari} hari` : `Terlewati ${Math.abs(sisaHari)} hari`,
+    },
+    {
+      label: 'Status Pengajuan Terakhir', icon: ClipboardCheck, tone: bermasalah ? 'red' : 'blue', badge: 'Pengajuan', accent: bermasalah, emphasize: bermasalah,
+      value: pengajuan ? LABEL_STATUS_PENGAJUAN[pengajuan.status_pengajuan] ?? pengajuan.status_pengajuan : 'Belum Ada',
+      sub: pengajuan
+        ? pengajuan.item_perlu_perbaikan_count > 0 ? `${pengajuan.item_perlu_perbaikan_count} berkas perlu diperbaiki` : `Periode ${pengajuan.periode.nama_periode}`
+        : tmt.siap_diajukan ? 'Anda dapat membuat pengajuan' : 'Belum ada periode yang dibuka',
+    },
+  ];
+
+  const main = d?.pegawai && (
+    <Panel
+      title="Daftar Berkas & Status Verifikasi Pengajuan KGB"
+      subtitle={pengajuan ? `Periode: ${pengajuan.periode.nama_periode} • Pengajuan #${pengajuan.id_pengajuan}` : 'Belum ada pengajuan'}
+      action={<Button variant="ghost" onClick={() => { dash.reload(); detail.reload(); }}>↻ Perbarui Status</Button>}
+      flush
+    >
+      {!pengajuan && <EmptyState>Anda belum memiliki pengajuan KGB. Berkas akan tampil di sini setelah draf dibuat.</EmptyState>}
+      {pengajuan && detail.loading && <PageLoading />}
+      {pengajuan && detail.error && <PageError message={detail.error} onRetry={detail.reload} />}
+      {pengajuan && !detail.loading && !detail.error && (
+        <div className="px-6 pb-4 max-sm:px-4">
+          <BerkasList items={detail.data?.data?.persyaratan_pengajuan ?? []} />
+        </div>
+      )}
+    </Panel>
+  );
+
+  const aside = d?.pegawai && (
+    <Panel title="Panduan & Persyaratan KGB" subtitle="Pengajuan KGB diperiksa langsung oleh Verifikator Kepegawaian BNNP Kalsel.">
+      <p className="mb-2 text-[12.5px] text-muted"><strong className="font-semibold">Dokumen Wajib:</strong></p>
+      {master.loading && <p className="text-xs text-muted">Memuat…</p>}
+      {master.error && <p className="text-xs text-muted">Daftar persyaratan gagal dimuat.</p>}
+      <ul className="flex flex-col">
+        {wajibMaster.map((m) => <li key={m.id_persyaratan} className="border-b border-surface py-3 text-sm text-navy last:border-0">✓ {m.nama_persyaratan}</li>)}
+      </ul>
+    </Panel>
+  );
+
   return (
-    <div className="dashboard-pegawai">
-      {/* Welcome Banner */}
-      <div className="welcome-banner">
-        <div className="welcome-text">
-          <h1>Selamat Datang, Muhammad Tarmizi!</h1>
-          <p>Sistem Informasi Kepegawaian &amp; Kenaikan Gaji Berkala BNNP Kalsel</p>
-        </div>
-        <div className="welcome-icon">
-          <FileText size={64} color="rgba(255,255,255,0.3)" />
-        </div>
-      </div>
-
-      {/* Notifikasi KGB */}
-      <div className="notif-card notif-warning">
-        <div className="notif-left">
-          <AlertCircle size={20} />
-          <div>
-            <div className="notif-title">
-              <span className="badge-notif">Periode Notifikasi KGB (H-3 Bulan)</span>
-              <span className="notif-tmt">TMT: 12 Oktober 2026</span>
-            </div>
-            <p className="notif-desc">
-              Pemberitahuan: Anda memasuki periode H-3 bulan jatuh tempo KGB. Persiapkan dan ajukan berkas persyaratan sekarang.
-            </p>
-            <p className="notif-sub">Sistem mendeteksi masa kerja telah memenuhi syarat 2 tahun berkala sejak TMT KGB terakhir.</p>
-          </div>
-        </div>
-        <button className="btn-ajukan">▶ Ajukan KGB Sekarang</button>
-      </div>
-
-      {/* Stats Row */}
-      <div className="stats-row">
-        <div className="stat-card">
-          <div className="stat-top">
-            <span className="stat-badge badge-blue">PNS Aktif</span>
-          </div>
-          <p className="stat-label">Status Kepegawaian</p>
-          <h2 className="stat-value">Aktif</h2>
-          <p className="stat-sub">Gol. II/b • Penata Muda Tk.I</p>
-        </div>
-
-        <div className="stat-card">
-          <div className="stat-top">
-            <span className="stat-badge badge-green">SYS-01 Otomatis</span>
-          </div>
-          <p className="stat-label">Jadwal Tempo KGB Berikutnya</p>
-          <h2 className="stat-value value-navy">12 Dec 2026</h2>
-          <p className="stat-sub">Tersisa 45 hari kerja</p>
-        </div>
-
-        <div className="stat-card stat-danger">
-          <div className="stat-top">
-            <span className="stat-badge badge-red">PEG-10</span>
-          </div>
-          <p className="stat-label">Status Pengajuan Terakhir</p>
-          <h2 className="stat-value value-danger">Perlu Perbaikan</h2>
-          <p className="stat-sub" style={{ color: 'var(--bnn-red)' }}>1 berkas ditolak verifikator</p>
-        </div>
-      </div>
-
-      {/* Berkas & Panduan */}
-      <div className="content-grid">
-        {/* Daftar Berkas */}
-        <div className="berkas-card">
-          <div className="berkas-header">
-            <div>
-              <h3>Daftar Berkas &amp; Status Verifikasi Pengajuan KGB</h3>
-              <p className="berkas-sub">Periode KGB: Desember 2026 • No. Tiket: #KGB-2026-0082</p>
-            </div>
-            <button className="btn-perbarui">↻ Perbarui Status</button>
-          </div>
-
-          <div className="berkas-list">
-            {berkasList.map((berkas) => (
-              <div key={berkas.id} className={`berkas-item ${berkas.status === 'perlu_perbaikan' ? 'berkas-item--danger' : ''}`}>
-                {berkas.catatan && (
-                  <div className="berkas-catatan">
-                    <AlertCircle size={14} />
-                    <span>{berkas.catatan}</span>
-                    <button className="btn-upload-ulang">
-                      <Upload size={13} /> Unggah Ulang Berkas
-                    </button>
-                  </div>
-                )}
-                <div className="berkas-row">
-                  <div className="berkas-info">
-                    <FileText size={18} color={berkas.status === 'perlu_perbaikan' ? '#ef4444' : '#3b82f6'} />
-                    <div>
-                      <p className="berkas-nama">
-                        {berkas.nama}
-                        {berkas.labelDitolak && <span className="tag-ditolak">Ditolak</span>}
-                      </p>
-                      {berkas.tanggal !== '—' && (
-                        <p className="berkas-detail">{berkas.format} • Diunggah {berkas.tanggal} ({berkas.ukuran})</p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="berkas-actions">
-                    {berkas.status === 'valid' && (
-                      <>
-                        <span className="tag-valid">✔ Valid</span>
-                        <button className="btn-icon-action"><Eye size={15} /></button>
-                      </>
-                    )}
-                    {berkas.status === 'perlu_perbaikan' && (
-                      <>
-                        <span className="tag-perbaikan">⚠ Perlu Perbaikan</span>
-                        <button className="btn-ganti"><RotateCcw size={13} /> Ganti</button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Panduan */}
-        <div className="panduan-card">
-          <h3>Panduan &amp; Persyaratan KGB</h3>
-          <p className="panduan-sub">Alur pengajuan KGB diverifikasi langsung oleh Verifikator Kepegawaian Subbagian Renmin BNNP Kalsel tanpa approval berjenjang</p>
-
-          <div className="dokumen-wajib">
-            <p className="dw-title"><strong>Dokumen Wajib:</strong></p>
-            <ul>
-              <li>✓ FC SK Pangkat Terakhir</li>
-              <li>✓ FC SK KGB Terakhir</li>
-              <li>✓ Penilaian Prestasi Kerja (SKP min. Baik)</li>
-              <li>✓ SPMT yang Masih Berlaku</li>
-            </ul>
-          </div>
-
-          <div className="kalender-kgb">
-            <div className="kal-header">
-              <span>Oktober 2024</span>
-              <span className="badge-bulan-kgb">Bulan KGB</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <DashboardTemplate
+      title="Pegawai"
+      subtitle="Sistem Informasi Kepegawaian BNNP Kalsel"
+      loading={dash.loading}
+      error={dash.error || (d && !d.pegawai ? d.pesan || 'Data pegawai belum ditautkan ke akun ini. Hubungi Admin Kepegawaian.' : '')}
+      onRetry={dash.reload}
+      banner={<WelcomeBanner title={`Selamat Datang, ${user.name}!`} subtitle="Sistem Informasi Kepegawaian & Kenaikan Gaji Berkala BNNP Kalsel" icon={FileText} />}
+      alerts={alerts}
+      stats={stats}
+      main={main}
+      aside={aside}
+    />
   );
 }

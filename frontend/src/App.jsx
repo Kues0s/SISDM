@@ -1,15 +1,18 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { HOME_BY_ROLE } from './lib/roles';
 import MainLayout from './components/MainLayout';
 import Login from './pages/Login';
 import DashboardPegawai from './pages/pegawai/DashboardPegawai';
 import DashboardAdmin from './pages/admin/DashboardAdmin';
 import DashboardVerifikator from './pages/verifikator/DashboardVerifikator';
+import ComingSoon from './pages/ComingSoon';
+import { PageLoading } from './components/dashboard';
 
 import {
   LayoutDashboard, User, Briefcase, FileText, ClipboardList, CheckSquare,
-  FileBarChart, Users, BookOpen, Database, History, ClipboardCheck, BarChart2,
-  ListChecks, Activity, Clock
+  FileBarChart, Users, BookOpen, Database, History, BarChart2,
+  Activity, Clock
 } from 'lucide-react';
 
 const NAV_PEGAWAI = [
@@ -35,28 +38,26 @@ const NAV_ADMIN = [
 
 const NAV_VERIFIKATOR = [
   { to: '/verifikator/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/verifikator/antrean', label: 'Antrean Verifikasi', icon: Clock, badge: '24' },
+  { to: '/verifikator/antrean', label: 'Antrean Verifikasi', icon: Clock, },
   { to: '/verifikator/hasil', label: 'Hasil Verifikasi', icon: CheckSquare },
   { to: '/verifikator/ekspor', label: 'Ekspor Laporan', icon: FileBarChart },
 ];
 
 function PrivateRoute({ allowedRole, navItems }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  if (loading) return <PageLoading label="Memeriksa sesi…" />;
   if (!user) return <Navigate to="/login" replace />;
   if (user.role !== allowedRole) {
-    if (user.role === 'pegawai') return <Navigate to="/pegawai/dashboard" replace />;
-    if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
-    return <Navigate to="/verifikator/dashboard" replace />;
+    return <Navigate to={HOME_BY_ROLE[user.role] ?? '/login'} replace />;
   }
   return <MainLayout navItems={navItems} />;
 }
 
 function RoleRedirect() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  if (loading) return <PageLoading label="Memeriksa sesi…" />;
   if (!user) return <Navigate to="/login" replace />;
-  if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
-  if (user.role === 'verifikator') return <Navigate to="/verifikator/dashboard" replace />;
-  return <Navigate to="/pegawai/dashboard" replace />;
+  return <Navigate to={HOME_BY_ROLE[user.role] ?? '/login'} replace />;
 }
 
 export default function App() {
@@ -70,19 +71,25 @@ export default function App() {
           {/* Pegawai */}
           <Route element={<PrivateRoute allowedRole="pegawai" navItems={NAV_PEGAWAI} />}>
             <Route path="/pegawai/dashboard" element={<DashboardPegawai />} />
-            {/* halaman lain pegawai ditambah di sini */}
+            {NAV_PEGAWAI.filter((n) => !n.end).map((n) => (
+              <Route key={n.to} path={n.to} element={<ComingSoon />} />
+            ))}
           </Route>
 
           {/* Admin */}
           <Route element={<PrivateRoute allowedRole="admin" navItems={NAV_ADMIN} />}>
             <Route path="/admin/dashboard" element={<DashboardAdmin />} />
-            {/* halaman lain admin ditambah di sini */}
+            {NAV_ADMIN.filter((n) => !n.end).map((n) => (
+              <Route key={n.to} path={n.to} element={<ComingSoon />} />
+            ))}
           </Route>
 
           {/* Verifikator */}
           <Route element={<PrivateRoute allowedRole="verifikator" navItems={NAV_VERIFIKATOR} />}>
             <Route path="/verifikator/dashboard" element={<DashboardVerifikator />} />
-            {/* halaman lain verifikator ditambah di sini */}
+            {NAV_VERIFIKATOR.filter((n) => !n.end).map((n) => (
+              <Route key={n.to} path={n.to} element={<ComingSoon />} />
+            ))}
           </Route>
 
           {/* Fallback */}
