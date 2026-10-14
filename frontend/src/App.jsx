@@ -6,7 +6,25 @@ import Login from './pages/Login';
 import DashboardPegawai from './pages/pegawai/DashboardPegawai';
 import DashboardAdmin from './pages/admin/DashboardAdmin';
 import DashboardVerifikator from './pages/verifikator/DashboardVerifikator';
-import ComingSoon from './pages/ComingSoon';
+import Profil from './pages/pegawai/Profil';
+import RiwayatKepegawaian from './pages/pegawai/RiwayatKepegawaian';
+import StatusRiwayat from './pages/pegawai/StatusRiwayat';
+import Notifikasi from './pages/pegawai/Notifikasi';
+import PengajuanList from './pages/pegawai/PengajuanList';
+import PengajuanDetail from './pages/pegawai/PengajuanDetail';
+import Antrean from './pages/verifikator/Antrean';
+import DetailVerifikasi from './pages/verifikator/DetailVerifikasi';
+import Hasil from './pages/verifikator/Hasil';
+import Ekspor from './pages/verifikator/Ekspor';
+import PegawaiAdmin from './pages/admin/PegawaiAdmin';
+import AkunAdmin from './pages/admin/AkunAdmin';
+import MasterAdmin from './pages/admin/MasterAdmin';
+import RiwayatAdmin from './pages/admin/RiwayatAdmin';
+import KgbAdmin from './pages/admin/KgbAdmin';
+import KgbDetailAdmin from './pages/admin/KgbDetailAdmin';
+import PersyaratanAdmin from './pages/admin/PersyaratanAdmin';
+import LaporanAdmin from './pages/admin/LaporanAdmin';
+import LogAdmin from './pages/admin/LogAdmin';
 import { PageLoading } from './components/dashboard';
 
 import {
@@ -71,25 +89,35 @@ export default function App() {
           {/* Pegawai */}
           <Route element={<PrivateRoute allowedRole="pegawai" navItems={NAV_PEGAWAI} />}>
             <Route path="/pegawai/dashboard" element={<DashboardPegawai />} />
-            {NAV_PEGAWAI.filter((n) => !n.end).map((n) => (
-              <Route key={n.to} path={n.to} element={<ComingSoon />} />
-            ))}
+            <Route path="/pegawai/profil" element={<Profil />} />
+            <Route path="/pegawai/riwayat-jabatan" element={<RiwayatKepegawaian />} />
+            <Route path="/pegawai/pengajuan" element={<PengajuanList />} />
+            <Route path="/pegawai/pengajuan/:id" element={<PengajuanDetail />} />
+            <Route path="/pegawai/status-riwayat" element={<StatusRiwayat />} />
+            <Route path="/pegawai/notifikasi" element={<Notifikasi />} />
           </Route>
 
           {/* Admin */}
           <Route element={<PrivateRoute allowedRole="admin" navItems={NAV_ADMIN} />}>
             <Route path="/admin/dashboard" element={<DashboardAdmin />} />
-            {NAV_ADMIN.filter((n) => !n.end).map((n) => (
-              <Route key={n.to} path={n.to} element={<ComingSoon />} />
-            ))}
+            <Route path="/admin/pegawai" element={<PegawaiAdmin />} />
+            <Route path="/admin/akun" element={<AkunAdmin />} />
+            <Route path="/admin/master" element={<MasterAdmin />} />
+            <Route path="/admin/riwayat" element={<RiwayatAdmin />} />
+            <Route path="/admin/kgb" element={<KgbAdmin />} />
+            <Route path="/admin/kgb/:id" element={<KgbDetailAdmin />} />
+            <Route path="/admin/persyaratan" element={<PersyaratanAdmin />} />
+            <Route path="/admin/laporan" element={<LaporanAdmin />} />
+            <Route path="/admin/log" element={<LogAdmin />} />
           </Route>
 
           {/* Verifikator */}
           <Route element={<PrivateRoute allowedRole="verifikator" navItems={NAV_VERIFIKATOR} />}>
             <Route path="/verifikator/dashboard" element={<DashboardVerifikator />} />
-            {NAV_VERIFIKATOR.filter((n) => !n.end).map((n) => (
-              <Route key={n.to} path={n.to} element={<ComingSoon />} />
-            ))}
+            <Route path="/verifikator/antrean" element={<Antrean />} />
+            <Route path="/verifikator/pengajuan/:id" element={<DetailVerifikasi />} />
+            <Route path="/verifikator/hasil" element={<Hasil />} />
+            <Route path="/verifikator/ekspor" element={<Ekspor />} />
           </Route>
 
           {/* Fallback */}

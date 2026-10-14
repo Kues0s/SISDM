@@ -15,7 +15,8 @@ function tampilanBerkas(berkas) {
   return { tone: 'blue', label: 'Menunggu Verifikasi' };
 }
 
-function BerkasList({ items }) {
+function BerkasList({ items, idPengajuan }) {
+  const tautanPengajuan = `/pegawai/pengajuan/${idPengajuan}`;
   if (!items.length) return <EmptyState>Belum ada persyaratan pada pengajuan ini.</EmptyState>;
   return (
     <ul className="flex flex-col">
@@ -50,8 +51,8 @@ function BerkasList({ items }) {
                   <Eye size={15} aria-hidden="true" />
                 </a>
               )}
-              {perbaikan && <Button to="/pegawai/pengajuan" icon={RotateCcw}>Ganti</Button>}
-              {!berkas && <Button variant="ghost" to="/pegawai/pengajuan" icon={Upload}>Unggah</Button>}
+              {perbaikan && <Button to={tautanPengajuan} icon={RotateCcw}>Ganti</Button>}
+              {!berkas && <Button variant="ghost" to={tautanPengajuan} icon={Upload}>Unggah</Button>}
             </div>
           </li>
         );
@@ -128,7 +129,7 @@ export default function DashboardPegawai() {
       {pengajuan && detail.error && <PageError message={detail.error} onRetry={detail.reload} />}
       {pengajuan && !detail.loading && !detail.error && (
         <div className="px-6 pb-4 max-sm:px-4">
-          <BerkasList items={detail.data?.data?.persyaratan_pengajuan ?? []} />
+          <BerkasList items={detail.data?.data?.persyaratan_pengajuan ?? []} idPengajuan={idPengajuan} />
         </div>
       )}
     </Panel>
