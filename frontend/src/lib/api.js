@@ -22,7 +22,7 @@ export function ensureCsrfCookie() {
 
 /** Pesan error yang aman ditampilkan ke pengguna. */
 export function getErrorMessage(error, fallback = 'Terjadi kesalahan. Coba lagi.') {
-  if (!error.response) return 'Tidak dapat terhubung ke server. Periksa koneksi atau pastikan backend berjalan.';
+  if (!error.response) return 'Tidak dapat terhubung ke server. Periksa koneksi';
   const { status, data } = error.response;
   if (status === 419) return 'Sesi keamanan kedaluwarsa. Muat ulang halaman lalu coba lagi.';
   if (status === 429) return data?.message || 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.';
