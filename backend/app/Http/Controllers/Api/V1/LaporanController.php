@@ -82,12 +82,15 @@ class LaporanController extends Controller
     }
 
     /**
-     * Pastikan user memiliki role VRFK.
+     * Pastikan user memiliki role VRFK atau ADMN.
+     * Admin perlu akses laporan untuk keperluan rekap dan monitoring.
      */
     private function ensureVerifikator(\App\Models\User $user): void
     {
-        if ($user->role?->KODE_ROLE !== 'VRFK') {
-            abort(403, 'Hanya verifikator yang dapat mengakses endpoint ini.');
+        $kodeRole = $user->role?->KODE_ROLE;
+
+        if (! in_array($kodeRole, ['VRFK', 'ADMN'], true)) {
+            abort(403, 'Hanya verifikator atau admin yang dapat mengakses endpoint ini.');
         }
     }
 }

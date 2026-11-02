@@ -108,12 +108,23 @@ class UserController extends Controller
             $user->USER_ID
         );
 
+        $isAutoPassword = ! $request->filled('password');
+
         $user->load(['role', 'pegawai.unitKerja', 'pegawai.jabatan', 'pegawai.pangkatGolongan']);
 
-        return response()->json([
+        $response = [
             'data'    => new UserResource($user),
             'message' => 'Akun pengguna berhasil dibuat.',
-        ], 201);
+        ];
+
+        // Kembalikan password sementara hanya jika di-generate otomatis
+        // Tidak disimpan di log. Catat password ini karena tidak akan ditampilkan lagi.
+        if ($isAutoPassword) {
+            $response['temporary_password'] = $plainPassword;
+            $response['warning'] = 'Catat password sementara ini. Tidak akan ditampilkan lagi setelah respons ini.';
+        }
+
+        return response()->json($response, 201);
     }
 
     /**
@@ -187,11 +198,22 @@ class UserController extends Controller
             $user->USER_ID
         );
 
+        $isAutoPassword = ! $request->filled('password');
+
         $user->load(['role', 'pegawai.unitKerja', 'pegawai.jabatan', 'pegawai.pangkatGolongan']);
 
-        return response()->json([
+        $response = [
             'data'    => new UserResource($user),
             'message' => 'Kata sandi pengguna berhasil direset.',
-        ], 200);
+        ];
+
+        // Kembalikan password sementara hanya jika di-generate otomatis
+        // Tidak disimpan di log. Catat password ini karena tidak akan ditampilkan lagi.
+        if ($isAutoPassword) {
+            $response['temporary_password'] = $newPassword;
+            $response['warning'] = 'Catat password sementara ini. Tidak akan ditampilkan lagi setelah respons ini.';
+        }
+
+        return response()->json($response, 200);
     }
 }

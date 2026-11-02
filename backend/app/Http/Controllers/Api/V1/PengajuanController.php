@@ -58,6 +58,7 @@ class PengajuanController extends Controller
 
         $query->with([
             'detailKgb',
+            'pegawai.unitKerja',
             'periodePengajuan.jenisLayanan',
             'persyaratanPengajuan.berkasTerkini',
         ]);

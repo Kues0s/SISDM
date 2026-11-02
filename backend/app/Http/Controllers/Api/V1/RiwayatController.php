@@ -14,6 +14,7 @@ use App\Models\RiwayatJabatan;
 use App\Models\RiwayatPangkat;
 use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class RiwayatController extends Controller
@@ -22,9 +23,53 @@ class RiwayatController extends Controller
     // RIWAYAT JABATAN
     // ==========================================
 
-    public function indexJabatan(int $id): JsonResponse
+    /**
+     * Riwayat jabatan milik pegawai (GET /pegawai/{id}/riwayat-jabatan).
+     * Pegawai hanya bisa lihat riwayat milik sendiri; Admin boleh lihat semua.
+     */
+    public function indexJabatan(Request $request, int $id): JsonResponse
     {
         $pegawai = Pegawai::findOrFail($id);
+
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+        $user->loadMissing('role');
+        $kodeRole = $user->role?->KODE_ROLE;
+
+        // Pegawai hanya boleh melihat riwayat milik sendiri
+        if (! in_array($kodeRole, ['ADMN', 'VRFK'], true)) {
+            $pegawaiUser = $user->pegawai;
+            if (! $pegawaiUser || $pegawaiUser->ID_PEGAWAI !== $pegawai->ID_PEGAWAI) {
+                abort(403, 'Anda hanya dapat melihat riwayat jabatan milik sendiri.');
+            }
+        }
+
+        $riwayats = RiwayatJabatan::with('jabatan')
+            ->where('ID_PEGAWAI', $pegawai->ID_PEGAWAI)
+            ->orderByDesc('TMT_JABATAN')
+            ->get();
+
+        return response()->json([
+            'data'    => RiwayatJabatanResource::collection($riwayats),
+            'message' => 'Daftar riwayat jabatan berhasil diambil.',
+        ], 200);
+    }
+
+    /**
+     * Shortcut: riwayat jabatan milik pegawai yang sedang login.
+     * GET /me/riwayat-jabatan
+     */
+    public function meJabatan(Request $request): JsonResponse
+    {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+        $pegawai = $user->pegawai;
+
+        if (! $pegawai) {
+            return response()->json([
+                'message' => 'Data pegawai tidak ditemukan untuk akun ini.',
+            ], 404);
+        }
 
         $riwayats = RiwayatJabatan::with('jabatan')
             ->where('ID_PEGAWAI', $pegawai->ID_PEGAWAI)
@@ -103,9 +148,53 @@ class RiwayatController extends Controller
     // RIWAYAT PANGKAT
     // ==========================================
 
-    public function indexPangkat(int $id): JsonResponse
+    /**
+     * Riwayat pangkat milik pegawai (GET /pegawai/{id}/riwayat-pangkat).
+     * Pegawai hanya bisa lihat riwayat milik sendiri; Admin boleh lihat semua.
+     */
+    public function indexPangkat(Request $request, int $id): JsonResponse
     {
         $pegawai = Pegawai::findOrFail($id);
+
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+        $user->loadMissing('role');
+        $kodeRole = $user->role?->KODE_ROLE;
+
+        // Pegawai hanya boleh melihat riwayat milik sendiri
+        if (! in_array($kodeRole, ['ADMN', 'VRFK'], true)) {
+            $pegawaiUser = $user->pegawai;
+            if (! $pegawaiUser || $pegawaiUser->ID_PEGAWAI !== $pegawai->ID_PEGAWAI) {
+                abort(403, 'Anda hanya dapat melihat riwayat pangkat milik sendiri.');
+            }
+        }
+
+        $riwayats = RiwayatPangkat::with('pangkatGolongan')
+            ->where('ID_PEGAWAI', $pegawai->ID_PEGAWAI)
+            ->orderByDesc('TMT_PANGKAT')
+            ->get();
+
+        return response()->json([
+            'data'    => RiwayatPangkatResource::collection($riwayats),
+            'message' => 'Daftar riwayat pangkat berhasil diambil.',
+        ], 200);
+    }
+
+    /**
+     * Shortcut: riwayat pangkat milik pegawai yang sedang login.
+     * GET /me/riwayat-pangkat
+     */
+    public function mePangkat(Request $request): JsonResponse
+    {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+        $pegawai = $user->pegawai;
+
+        if (! $pegawai) {
+            return response()->json([
+                'message' => 'Data pegawai tidak ditemukan untuk akun ini.',
+            ], 404);
+        }
 
         $riwayats = RiwayatPangkat::with('pangkatGolongan')
             ->where('ID_PEGAWAI', $pegawai->ID_PEGAWAI)

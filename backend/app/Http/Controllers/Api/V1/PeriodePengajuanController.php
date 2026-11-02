@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\StatusPeriode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StorePeriodeRequest;
+use App\Http\Requests\Admin\UpdatePeriodeRequest;
 use App\Http\Resources\PeriodePengajuanResource;
 use App\Models\PeriodePengajuan;
 use App\Services\AuditLogService;
@@ -87,6 +88,47 @@ class PeriodePengajuanController extends Controller
             'data'    => new PeriodePengajuanResource($periode),
             'message' => 'Periode pengajuan berhasil dibuat.',
         ], 201);
+    }
+
+    /**
+     * Edit nama/tahun periode pengajuan oleh Admin.
+     * PATCH /periode-pengajuan/{id}
+     * Hanya boleh jika periode masih berstatus DITUTUP.
+     */
+    public function update(UpdatePeriodeRequest $request, int $id): JsonResponse
+    {
+        $periode = PeriodePengajuan::findOrFail($id);
+
+        if ($periode->STATUS_PERIODE === StatusPeriode::DIBUKA->value) {
+            return response()->json([
+                'code'    => 'PERIODE_SEDANG_DIBUKA',
+                'message' => 'Periode yang sedang dibuka tidak dapat diedit. Tutup periode terlebih dahulu.',
+            ], 409);
+        }
+
+        if ($request->has('nama_periode')) {
+            $periode->NAMA_PERIODE = trim($request->input('nama_periode'));
+        }
+
+        if ($request->has('tahun')) {
+            $periode->TAHUN = (int) $request->input('tahun');
+        }
+
+        $periode->save();
+
+        AuditLogService::log(
+            Auth::id(),
+            "Admin memperbarui periode pengajuan: {$periode->NAMA_PERIODE}",
+            'PERIODE_PENGAJUAN',
+            $periode->ID_PERIODE
+        );
+
+        $periode->load('jenisLayanan');
+
+        return response()->json([
+            'data'    => new PeriodePengajuanResource($periode),
+            'message' => 'Periode pengajuan berhasil diperbarui.',
+        ], 200);
     }
 
     /**
