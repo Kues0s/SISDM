@@ -170,6 +170,18 @@ class VerifikasiService
                 }
 
                 $pengajuan->STATUS_PENGAJUAN = StatusPengajuan::DISETUJUI_VERIFIKATOR->value;
+
+                // TMT KGB yang disetujui menjadi TMT KGB terakhir pegawai, sehingga target dan
+                // pengingat KGB berikutnya dihitung ulang (hanya maju, tidak pernah mundur).
+                $tmtDisetujui = $pengajuan->detailKgb->TMT_KGB_DIAJUKAN;
+                if ($tmtDisetujui) {
+                    Pegawai::where('ID_PEGAWAI', $pengajuan->ID_PEGAWAI)
+                        ->where(function ($q) use ($tmtDisetujui) {
+                            $q->whereNull('TMT_KGB_TERAKHIR')
+                                ->orWhere('TMT_KGB_TERAKHIR', '<', $tmtDisetujui->toDateString());
+                        })
+                        ->update(['TMT_KGB_TERAKHIR' => $tmtDisetujui->toDateString()]);
+                }
             } elseif ($keputusan === KeputusanApproval::DITOLAK->value) {
                 $pengajuan->STATUS_PENGAJUAN = StatusPengajuan::DITOLAK->value;
             } elseif ($keputusan === KeputusanApproval::PERLU_PERBAIKAN->value) {

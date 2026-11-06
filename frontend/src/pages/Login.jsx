@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { HOME_BY_ROLE } from '../lib/roles';
 import { getErrorMessage } from '../lib/api';
@@ -7,6 +8,7 @@ import { getErrorMessage } from '../lib/api';
 export default function Login() {
   const [nip, setNip] = useState('');
   const [password, setPassword] = useState('');
+  const [tampilPassword, setTampilPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
@@ -24,7 +26,7 @@ export default function Login() {
       const u = await login(nip.trim(), password);
       navigate(HOME_BY_ROLE[u.role] ?? '/', { replace: true });
     } catch (err) {
-      setError(getErrorMessage(err, 'Login gagal. Periksa NIP dan kata sandi.'));
+      setError(getErrorMessage(err, 'Login gagal. Periksa NIP/NRP dan kata sandi.'));
     } finally {
       setSubmitting(false);
     }
@@ -53,9 +55,9 @@ export default function Login() {
           )}
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="nip" className="text-xs font-semibold text-navy">NIP</label>
+            <label htmlFor="nip" className="text-xs font-semibold text-navy">NIP/NRP</label>
             <input
-              id="nip" type="text" placeholder="Masukkan NIP" autoComplete="username"
+              id="nip" type="text" placeholder="Masukkan NIP/NRP" autoComplete="username"
               value={nip} onChange={(e) => setNip(e.target.value)} required className={field}
             />
           </div>
@@ -67,10 +69,22 @@ export default function Login() {
                 Lupa password? Hubungi Admin
               </span>
             </div>
-            <input
-              id="password" type="password" placeholder="Masukkan Password" autoComplete="current-password"
-              value={password} onChange={(e) => setPassword(e.target.value)} required className={field}
-            />
+            <div className="relative">
+              <input
+                id="password" type={tampilPassword ? 'text' : 'password'} placeholder="Masukkan Password" autoComplete="current-password"
+                value={password} onChange={(e) => setPassword(e.target.value)} required className={`${field} pr-10`}
+              />
+              <button
+                type="button"
+                onClick={() => setTampilPassword((v) => !v)}
+                aria-label={tampilPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                aria-pressed={tampilPassword}
+                title={tampilPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted transition hover:text-navy focus-visible:outline-2 focus-visible:outline-royal"
+              >
+                {tampilPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              </button>
+            </div>
           </div>
 
           <button
