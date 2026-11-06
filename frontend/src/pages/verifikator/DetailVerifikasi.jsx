@@ -55,7 +55,7 @@ function BarisBerkas({ item, bisaNilai, sibuk, onNilai }) {
           {berkas && (
             <a
               className={buttonClass('ghost')} href={`${API}/berkas/${berkas.id_detail_berkas}/download`}
-              target="_blank" rel="noreferrer" aria-label={`Lihat berkas ${item.nama_persyaratan}`}
+              target="_blank" rel="noopener" aria-label={`Lihat berkas ${item.nama_persyaratan}`}
             >
               <Eye size={15} aria-hidden="true" /> Lihat
             </a>

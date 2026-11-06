@@ -67,9 +67,9 @@ class BerkasService
     }
 
     /**
-     * Download berkas.
+     * Download / preview berkas.
      */
-    public function download(DetailBerkas $berkas): StreamedResponse
+    public function download(DetailBerkas $berkas, string $disposition = 'inline'): StreamedResponse
     {
         $disk = Storage::disk('berkas');
 
@@ -77,7 +77,7 @@ class BerkasService
             throw new HttpException(404, 'File tidak ditemukan di storage.');
         }
 
-        return $disk->download($berkas->FILE_PATH);
+        return $disk->response($berkas->FILE_PATH, null, [], $disposition);
     }
 
     /**

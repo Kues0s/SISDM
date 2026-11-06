@@ -68,7 +68,7 @@ function ItemBerkas({ item, bisaUnggah, sedangUnggah, onUnggah }) {
             <a
               className={buttonClass('ghost')}
               href={`${API}/berkas/${berkas.id_detail_berkas}/download`}
-              target="_blank" rel="noreferrer"
+              target="_blank" rel="noopener"
               aria-label={`Lihat berkas ${item.nama_persyaratan}`}
             >
               <Eye size={15} aria-hidden="true" />

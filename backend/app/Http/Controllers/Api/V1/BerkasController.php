@@ -55,9 +55,13 @@ class BerkasController extends Controller
         $user = $request->user();
 
         $berkas = DetailBerkas::findOrFail($id);
-        $berkas->load('persyaratanPengajuan.pengajuan.pegawai');
+        $berkas->loadMissing('persyaratanPengajuan.pengajuan.pegawai');
 
-        $pengajuan = $berkas->persyaratanPengajuan->pengajuan;
+        $pengajuan = $berkas->persyaratanPengajuan?->pengajuan;
+
+        if (! $pengajuan) {
+            abort(404, 'Pengajuan tidak ditemukan.');
+        }
 
         $user->loadMissing('role');
         $kodeRole = $user->role->KODE_ROLE ?? null;
@@ -66,7 +70,9 @@ class BerkasController extends Controller
             $this->authorizeOwner($user, $pengajuan);
         }
 
-        return $this->berkasService->download($berkas);
+        $disposition = $request->boolean('download') ? 'attachment' : 'inline';
+
+        return $this->berkasService->download($berkas, $disposition);
     }
 
     /**
@@ -76,7 +82,7 @@ class BerkasController extends Controller
     {
         $pegawai = $user->pegawai;
 
-        if (! $pegawai || $pegawai->ID_PEGAWAI !== $pengajuan->ID_PEGAWAI) {
+        if (! $pegawai || (int) $pegawai->ID_PEGAWAI !== (int) $pengajuan->ID_PEGAWAI) {
             abort(403, 'Anda tidak memiliki akses terhadap pengajuan ini.');
         }
     }

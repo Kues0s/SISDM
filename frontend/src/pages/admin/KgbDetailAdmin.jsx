@@ -78,7 +78,7 @@ export default function KgbDetailAdmin() {
                       <div className="flex items-center gap-2">
                         <StatusBadge tone={t.tone}>{t.label}</StatusBadge>
                         {b && (
-                          <a className={buttonClass('ghost')} href={`${API}/berkas/${b.id_detail_berkas}/download`} target="_blank" rel="noreferrer" aria-label={`Lihat berkas ${it.nama_persyaratan}`}>
+                          <a className={buttonClass('ghost')} href={`${API}/berkas/${b.id_detail_berkas}/download`} target="_blank" rel="noopener" aria-label={`Lihat berkas ${it.nama_persyaratan}`}>
                             <Eye size={15} aria-hidden="true" />
                           </a>
                         )}

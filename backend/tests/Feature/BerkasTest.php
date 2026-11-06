@@ -47,6 +47,20 @@ class BerkasTest extends TestCase
     }
 
     /**
+     * Login sebagai Verifikator seed (NIP 198807202012012003) dan return User.
+     */
+    private function loginAsVerifikator(): User
+    {
+        $user = User::whereHas('pegawai', function ($q) {
+            $q->where('NIP', '198807202012012003');
+        })->firstOrFail();
+
+        $this->actingAs($user);
+
+        return $user;
+    }
+
+    /**
      * Buat draf pengajuan dan return ID + items.
      */
     private function buatDraf(): array
@@ -187,6 +201,56 @@ class BerkasTest extends TestCase
         $response = $this->get("/api/v1/berkas/{$berkasId}/download");
 
         $response->assertStatus(200);
+        $this->assertStringContainsString('inline', $response->headers->get('Content-Disposition') ?? '');
+    }
+
+    public function test_download_berkas_oleh_verifikator_berhasil(): void
+    {
+        Storage::fake('berkas');
+
+        $this->loginAsPegawai();
+        $draf = $this->buatDraf();
+        $pengajuanId = $draf['pengajuan_id'];
+        $firstItem = $draf['items']->first();
+
+        // Upload berkas
+        $uploadResponse = $this->postJson(
+            "/api/v1/pengajuan/{$pengajuanId}/items/{$firstItem->ID_ITEM}/berkas",
+            ['file' => UploadedFile::fake()->create('file.pdf', 100, 'application/pdf')]
+        );
+        $uploadResponse->assertStatus(201);
+        $berkasId = $uploadResponse->json('data.id_detail_berkas');
+
+        // Download sebagai Verifikator
+        $this->loginAsVerifikator();
+        $response = $this->get("/api/v1/berkas/{$berkasId}/download");
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString('inline', $response->headers->get('Content-Disposition') ?? '');
+    }
+
+    public function test_download_berkas_dengan_query_download_attachment(): void
+    {
+        Storage::fake('berkas');
+
+        $this->loginAsPegawai();
+        $draf = $this->buatDraf();
+        $pengajuanId = $draf['pengajuan_id'];
+        $firstItem = $draf['items']->first();
+
+        // Upload berkas
+        $uploadResponse = $this->postJson(
+            "/api/v1/pengajuan/{$pengajuanId}/items/{$firstItem->ID_ITEM}/berkas",
+            ['file' => UploadedFile::fake()->create('file.pdf', 100, 'application/pdf')]
+        );
+        $uploadResponse->assertStatus(201);
+        $berkasId = $uploadResponse->json('data.id_detail_berkas');
+
+        // Download dengan query ?download=1
+        $response = $this->get("/api/v1/berkas/{$berkasId}/download?download=1");
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString('attachment', $response->headers->get('Content-Disposition') ?? '');
     }
 
     public function test_download_berkas_oleh_bukan_pemilik_ditolak(): void

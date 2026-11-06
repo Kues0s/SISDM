@@ -45,7 +45,7 @@ function BerkasList({ items, idPengajuan }) {
                   className={buttonClass('ghost')}
                   href={`${API}/berkas/${berkas.id_detail_berkas}/download`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener"
                   aria-label={`Lihat berkas ${item.nama_persyaratan}`}
                 >
                   <Eye size={15} aria-hidden="true" />
