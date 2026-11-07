@@ -109,6 +109,7 @@ export default function App() {
             <Route path="/admin/persyaratan" element={<PersyaratanAdmin />} />
             <Route path="/admin/laporan" element={<LaporanAdmin />} />
             <Route path="/admin/log" element={<LogAdmin />} />
+            <Route path="/admin/notifikasi" element={<Notifikasi />} />
           </Route>
 
           {/* Verifikator */}
@@ -118,6 +119,7 @@ export default function App() {
             <Route path="/verifikator/pengajuan/:id" element={<DetailVerifikasi />} />
             <Route path="/verifikator/hasil" element={<Hasil />} />
             <Route path="/verifikator/ekspor" element={<Ekspor />} />
+            <Route path="/verifikator/notifikasi" element={<Notifikasi />} />
           </Route>
 
           {/* Fallback */}

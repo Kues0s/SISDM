@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { Settings, LogOut, Menu } from 'lucide-react';
+import { LogOut, Menu } from 'lucide-react';
 import NotifBell from './NotifBell';
 import { useAuth } from '../context/AuthContext';
 import { TopbarSlotContext } from './dashboard/topbarContext';
@@ -105,8 +105,7 @@ export default function MainLayout({ navItems }) {
           </button>
           <div className="min-w-0 flex-1" ref={setTitleSlot} />
           <div className="flex items-center gap-2">
-            <NotifBell to={user?.role === 'pegawai' ? '/pegawai/notifikasi' : undefined} />
-            <button type="button" className={iconBtn} title="Pengaturan" aria-label="Pengaturan"><Settings size={20} /></button>
+            <NotifBell to={user?.role ? `/${user.role}/notifikasi` : undefined} />
             <div className="ml-1 flex items-center gap-2.5 rounded-xl px-2.5 py-1.5">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sky text-[13px] font-bold text-white">
                 {getInitials(user?.name)}

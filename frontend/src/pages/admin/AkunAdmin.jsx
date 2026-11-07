@@ -31,14 +31,12 @@ export default function AkunAdmin() {
   );
 
   const fieldBaru = [
-    { name: 'id_pegawai', label: 'Pegawai', type: 'select', required: true, options: opsiPegawai, help: 'Hanya pegawai yang belum memiliki akun.' },
+    { name: 'id_pegawai', label: 'Pegawai', type: 'select', required: true, options: opsiPegawai, help: 'Hanya pegawai yang belum memiliki akun. Login memakai NIP/NRP pegawai.' },
     { name: 'id_role', label: 'Peran', type: 'select', required: true, options: opsiRole },
-    { name: 'username', label: 'Nama pengguna', maxLength: 50, help: 'Kosongkan untuk memakai NIP.' },
     { name: 'email', label: 'Email', type: 'email', maxLength: 100 },
     { name: 'password', label: 'Kata sandi awal', type: 'password', required: true, autoComplete: 'new-password', help: 'Minimal 8 karakter. Sampaikan ke pegawai secara aman.' },
   ];
   const fieldUbah = [
-    { name: 'username', label: 'Nama pengguna', required: true, maxLength: 50 },
     { name: 'email', label: 'Email', type: 'email', maxLength: 100 },
     { name: 'id_role', label: 'Peran', type: 'select', required: true, options: opsiRole },
   ];
@@ -66,12 +64,12 @@ export default function AkunAdmin() {
   const judul = { baru: 'Tambah Akun', ubah: 'Ubah Akun', sandi: `Reset Kata Sandi — ${modal?.data?.username ?? ''}` };
   const fields = { baru: fieldBaru, ubah: fieldUbah, sandi: fieldSandi };
   const initial = modal?.jenis === 'ubah'
-    ? { username: modal.data.username, email: modal.data.email, id_role: modal.data.id_role }
+    ? { email: modal.data.email, id_role: modal.data.id_role }
     : undefined;
 
   const columns = [
     { key: 'p', header: 'Pegawai', render: (r) => <PersonCell name={r.pegawai?.nama_pegawai ?? r.username} meta={r.pegawai?.unit_kerja?.nama_unit} /> },
-    { key: 'u', header: 'Nama Pengguna', className: 'tabular-nums', render: (r) => r.username },
+    { key: 'u', header: 'NIP/NRP (Login)', className: 'tabular-nums', render: (r) => r.username },
     { key: 'e', header: 'Email', render: (r) => r.email || '—' },
     { key: 'r', header: 'Peran', render: (r) => <StatusBadge tone={TONE_ROLE[r.role?.kode_role] ?? 'gray'}>{LABEL_ROLE[r.role?.kode_role] ?? '—'}</StatusBadge> },
     {
