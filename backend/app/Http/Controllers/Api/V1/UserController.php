@@ -73,10 +73,11 @@ class UserController extends Controller
     {
         $pegawai = Pegawai::findOrFail($request->id_pegawai);
 
-        // Jika username kosong, gunakan NIP pegawai
+        // Jika username kosong, gunakan NIP pegawai (maksimal 18 karakter sesuai panjang kolom USERNAME)
+        $nipDefault = substr(trim((string) $pegawai->NIP), 0, 18);
         $username = $request->filled('username')
             ? trim($request->input('username'))
-            : (string) $pegawai->NIP;
+            : $nipDefault;
 
         // Pastikan username unik
         if (User::where('USERNAME', $username)->exists()) {

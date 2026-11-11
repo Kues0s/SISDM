@@ -26,8 +26,8 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'username' => ['required', 'string'],
-            'password' => ['required', 'string'],
+            'username' => ['required', 'string', 'max:18'],
+            'password' => ['required', 'string', 'max:128'],
         ];
     }
 
@@ -38,7 +38,9 @@ class LoginRequest extends FormRequest
     {
         return [
             'username.required' => 'Nama pengguna (username) wajib diisi.',
+            'username.max'      => 'Nama pengguna maksimal 18 karakter.',
             'password.required' => 'Kata sandi wajib diisi.',
+            'password.max'      => 'Kata sandi maksimal 128 karakter.',
         ];
     }
 
