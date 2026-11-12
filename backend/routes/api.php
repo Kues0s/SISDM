@@ -36,7 +36,7 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:5,1'); // Maks 5 percobaan per menit
 
     // 2. Endpoint Memerlukan Sesi Sah (Semua Role)
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'idle-timeout'])->group(function () {
 
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
