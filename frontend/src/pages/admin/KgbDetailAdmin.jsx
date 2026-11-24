@@ -3,7 +3,7 @@ import { ArrowLeft, Eye, FileText } from 'lucide-react';
 import { API } from '../../lib/api';
 import useApiData from '../../hooks/useApiData';
 import { formatTanggal, formatWaktu, LABEL_STATUS_PENGAJUAN } from '../../lib/format';
-import { LABEL_KEPUTUSAN, STATUS_TONE, formatRupiah } from '../../lib/pengajuan';
+import { LABEL_KEPUTUSAN, STATUS_TONE } from '../../lib/pengajuan';
 import {
   PageHeader, Panel, Button, StatusBadge, ActivityList, EmptyState, PageLoading, PageError, PersonCell, buttonClass,
 } from '../../components/dashboard';
@@ -52,7 +52,6 @@ export default function KgbDetailAdmin() {
               {[
                 ['TMT KGB terakhir', formatTanggal(p.detail_kgb?.tmt_kgb_terakhir)],
                 ['Target TMT diajukan', formatTanggal(p.detail_kgb?.tmt_kgb_diajukan)],
-                ['Gaji pokok lama', formatRupiah(p.detail_kgb?.gaji_pokok_lama)],
                 ['Catatan verifikator', p.catatan_verifikator],
               ].map(([k, v]) => (
                 <div key={k}><dt className="text-xs text-muted">{k}</dt><dd className="mt-0.5 font-semibold wrap-anywhere text-navy">{v || '—'}</dd></div>

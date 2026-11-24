@@ -3,7 +3,6 @@ import { AlertCircle, Download } from 'lucide-react';
 import api, { API, getErrorMessage } from '../../lib/api';
 import useApiData from '../../hooks/useApiData';
 import { formatTanggal } from '../../lib/format';
-import { formatRupiah } from '../../lib/pengajuan';
 import { PageHeader, Panel, Button, DataTable, AlertBanner, StatCard } from '../../components/dashboard';
 
 const PRATINJAU = 5;
@@ -68,7 +67,6 @@ export default function Ekspor() {
     { key: 'nip', header: 'NIP', className: 'tabular-nums' },
     { key: 'gol', header: 'Golongan', render: (r) => r.pangkat_golongan || '—' },
     { key: 'tmt', header: 'TMT Diajukan', render: (r) => formatTanggal(r.tmt_kgb_diajukan) },
-    { key: 'gaji', header: 'Gaji Pokok Lama', align: 'right', render: (r) => formatRupiah(r.gaji_pokok_lama) },
   ];
 
   return (

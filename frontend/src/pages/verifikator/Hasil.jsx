@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { API } from '../../lib/api';
 import useApiData from '../../hooks/useApiData';
 import { formatTanggal, formatWaktu } from '../../lib/format';
-import { formatRupiah } from '../../lib/pengajuan';
 import { PageHeader, Panel, Button, DataTable, PersonCell, cx } from '../../components/dashboard';
 import Pagination from '../../components/Pagination';
 
@@ -25,7 +24,6 @@ function TabDisetujui() {
     { key: 'gol', header: 'Golongan', render: (r) => r.pangkat_golongan || '—' },
     { key: 'periode', header: 'Periode' },
     { key: 'tmt', header: 'TMT Diajukan', render: (r) => formatTanggal(r.tmt_kgb_diajukan) },
-    { key: 'gaji', header: 'Gaji Pokok Lama', align: 'right', render: (r) => formatRupiah(r.gaji_pokok_lama) },
     { key: 'waktu', header: 'Disetujui', render: (r) => formatWaktu(r.waktu_persetujuan) },
     KOLOM_AKSI('id_pengajuan'),
   ];
