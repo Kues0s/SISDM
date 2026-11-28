@@ -4,7 +4,7 @@ import { AlertCircle, ArrowLeft, Check, CheckCircle2, Eye, FileText, Play, Send,
 import api, { API, getErrorMessage } from '../../lib/api';
 import useApiData from '../../hooks/useApiData';
 import { formatTanggal, formatWaktu, LABEL_STATUS_PENGAJUAN } from '../../lib/format';
-import { LABEL_KEPUTUSAN, STATUS_TONE, formatRupiah } from '../../lib/pengajuan';
+import { LABEL_KEPUTUSAN, STATUS_TONE } from '../../lib/pengajuan';
 import {
   PageHeader, Panel, Button, StatusBadge, AlertBanner, ActivityList, EmptyState, PageLoading, PageError, PersonCell, buttonClass, cx,
 } from '../../components/dashboard';
@@ -104,8 +104,7 @@ export default function DetailVerifikasi() {
   // Syarat persetujuan mengikuti aturan backend, ditampilkan agar verifikator tahu apa yang kurang.
   const wajibBelumValid = items.filter((i) => i.wajib && i.berkas_terkini?.status_verifikasi !== 'valid');
   const belumDiperiksa = items.filter((i) => i.berkas_terkini?.status_verifikasi === 'menunggu_verifikasi');
-  const gajiKosong = !(p?.detail_kgb?.gaji_pokok_lama > 0);
-  const siapSetuju = wajibBelumValid.length === 0 && belumDiperiksa.length === 0 && !gajiKosong;
+  const siapSetuju = wajibBelumValid.length === 0 && belumDiperiksa.length === 0;
   const pilihan = PILIHAN_KEPUTUSAN.find((o) => o.value === keputusan);
   const catatanKurang = Boolean(pilihan?.perluCatatan) && !catatan.trim();
   const tidakBisaSimpan = !pilihan || catatanKurang || (keputusan === 'disetujui' && !siapSetuju) || sibuk;
@@ -196,7 +195,6 @@ export default function DetailVerifikasi() {
                     ['Pangkat / Gol.', p.pegawai?.pangkat_golongan && `${p.pegawai.pangkat_golongan.nama_pangkat} (${p.pegawai.pangkat_golongan.golongan_ruang})`],
                     ['TMT KGB terakhir', formatTanggal(p.detail_kgb?.tmt_kgb_terakhir)],
                     ['Target TMT diajukan', formatTanggal(p.detail_kgb?.tmt_kgb_diajukan)],
-                    ['Gaji pokok lama', formatRupiah(p.detail_kgb?.gaji_pokok_lama)],
                   ].map(([k, v]) => (
                     <div key={k}>
                       <dt className="text-xs text-muted">{k}</dt>
@@ -264,7 +262,6 @@ export default function DetailVerifikasi() {
                     <ul className="mt-3 list-disc pl-5 text-xs text-bad">
                       {wajibBelumValid.length > 0 && <li>Berkas wajib belum valid: {wajibBelumValid.map((i) => i.nama_persyaratan).join(', ')}.</li>}
                       {belumDiperiksa.length > 0 && <li>Masih ada berkas yang belum diperiksa.</li>}
-                      {gajiKosong && <li>Gaji pokok lama belum diisi pegawai.</li>}
                     </ul>
                   )}
 

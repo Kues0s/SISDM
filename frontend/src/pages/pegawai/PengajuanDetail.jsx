@@ -5,7 +5,7 @@ import api, { API, getErrorMessage } from '../../lib/api';
 import useApiData from '../../hooks/useApiData';
 import { formatTanggal, formatWaktu, LABEL_STATUS_PENGAJUAN } from '../../lib/format';
 import {
-  EKSTENSI_UNGGAH, LABEL_KEPUTUSAN, STATUS_TONE, BATAS_UNGGAH_MB, formatRupiah, periksaBerkas,
+  EKSTENSI_UNGGAH, LABEL_KEPUTUSAN, STATUS_TONE, BATAS_UNGGAH_MB, periksaBerkas,
 } from '../../lib/pengajuan';
 import {
   PageHeader, Panel, Button, StatusBadge, AlertBanner, ActivityList, EmptyState, PageLoading, PageError, buttonClass,
@@ -94,42 +94,6 @@ function ItemBerkas({ item, bisaUnggah, sedangUnggah, onUnggah }) {
   );
 }
 
-function FormGaji({ pengajuan, bisaUbah, onTersimpan, onGalat }) {
-  const awal = pengajuan.detail_kgb?.gaji_pokok_lama;
-  const [nilai, setNilai] = useState(awal == null ? '' : String(awal));
-  const [menyimpan, setMenyimpan] = useState(false);
-  const berubah = nilai !== (awal == null ? '' : String(awal));
-
-  const simpan = async (e) => {
-    e.preventDefault();
-    setMenyimpan(true);
-    onGalat('');
-    try {
-      await api.patch(`${API}/pengajuan/${pengajuan.id_pengajuan}/detail-kgb`, { gaji_pokok_lama: Number(nilai) });
-      onTersimpan('Gaji pokok lama tersimpan.');
-    } catch (err) {
-      onGalat(getErrorMessage(err, 'Gaji pokok lama gagal disimpan.'));
-    } finally {
-      setMenyimpan(false);
-    }
-  };
-
-  return (
-    <form onSubmit={simpan} className="flex flex-wrap items-end gap-3">
-      <label className="flex min-w-56 flex-1 flex-col gap-1 text-xs font-medium text-muted">
-        Gaji pokok lama (Rp)
-        <input
-          type="number" inputMode="numeric" min="1" step="1" required
-          value={nilai} onChange={(e) => setNilai(e.target.value)} disabled={!bisaUbah || menyimpan}
-          placeholder="mis. 4500000"
-          className="rounded-md border border-line bg-white px-3 py-2.5 text-[13px] text-ink focus-visible:outline-2 focus-visible:outline-sky disabled:bg-surface"
-        />
-      </label>
-      {bisaUbah && <Button type="submit" disabled={!berubah || !nilai || menyimpan}>{menyimpan ? 'Menyimpan…' : 'Simpan'}</Button>}
-    </form>
-  );
-}
-
 export default function PengajuanDetail() {
   const { id } = useParams();
   const detail = useApiData(`${API}/pengajuan/${id}`);
@@ -148,7 +112,6 @@ export default function PengajuanDetail() {
   const items = [...(p?.persyaratan_pengajuan ?? [])].sort((a, b) => a.urutan - b.urutan);
   const wajibKurang = items.filter((i) => i.wajib && !i.berkas_terkini);
   const adaRevisi = items.some((i) => i.berkas_terkini?.status_verifikasi === 'revisi');
-  const gajiKosong = p?.detail_kgb?.gaji_pokok_lama == null;
   const periodeDitutup = p && !bisaUnggah && ['draft', 'perlu_perbaikan'].includes(p.status_pengajuan);
 
   const segarkan = (pesan) => {
@@ -246,15 +209,8 @@ export default function PengajuanDetail() {
               <Info label="Periode">{p.periode_pengajuan?.nama_periode}</Info>
               <Info label="TMT KGB terakhir">{formatTanggal(p.detail_kgb?.tmt_kgb_terakhir)}</Info>
               <Info label="Target TMT diajukan">{formatTanggal(p.detail_kgb?.tmt_kgb_diajukan)}</Info>
-              <Info label="Gaji pokok lama">{formatRupiah(p.detail_kgb?.gaji_pokok_lama)}</Info>
             </div>
           </Panel>
-
-          {aksi.includes('update_kgb') && (
-            <Panel title="Gaji Pokok Lama" subtitle="Boleh dikosongkan pada draf, tetapi wajib terisi sebelum pengajuan disetujui.">
-              <FormGaji key={p.detail_kgb?.gaji_pokok_lama ?? 'kosong'} pengajuan={p} bisaUbah onTersimpan={segarkan} onGalat={setGalat} />
-            </Panel>
-          )}
 
           <Panel
             title="Kelengkapan Dokumen Persyaratan"
@@ -296,7 +252,6 @@ export default function PengajuanDetail() {
                   {mengirim ? 'Mengirim…' : ulang ? 'Ajukan Ulang' : 'Ajukan Sekarang'}
                 </Button>
               </div>
-              {!ulang && gajiKosong && <p className="mt-2 text-right text-xs text-muted">Gaji pokok lama belum diisi; Anda tetap dapat mengajukan, tetapi wajib dilengkapi sebelum disetujui.</p>}
             </Panel>
           )}
 
