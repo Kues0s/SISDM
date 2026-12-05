@@ -216,7 +216,7 @@ class PengajuanController extends Controller
         $user = $request->user();
         $pegawai = $user->pegawai;
 
-        if (! $pegawai || $pegawai->ID_PEGAWAI !== $pengajuan->ID_PEGAWAI) {
+        if (! $pegawai || (int) $pegawai->ID_PEGAWAI !== (int) $pengajuan->ID_PEGAWAI) {
             abort(403, 'Anda tidak memiliki akses terhadap pengajuan ini.');
         }
     }
@@ -237,7 +237,7 @@ class PengajuanController extends Controller
 
         $pegawai = $user->pegawai;
 
-        if (! $pegawai || $pegawai->ID_PEGAWAI !== $pengajuan->ID_PEGAWAI) {
+        if (! $pegawai || (int) $pegawai->ID_PEGAWAI !== (int) $pengajuan->ID_PEGAWAI) {
             abort(403, 'Anda tidak memiliki akses terhadap pengajuan ini.');
         }
     }

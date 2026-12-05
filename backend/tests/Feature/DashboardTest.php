@@ -48,6 +48,10 @@ class DashboardTest extends TestCase
                     'notifikasi_belum_dibaca',
                 ],
             ]);
+
+        $pangkatLabel = $response->json('data.pegawai.pangkat_golongan');
+        $this->assertNotEmpty($pangkatLabel);
+        $this->assertStringNotContainsString('()', $pangkatLabel);
     }
 
     public function test_verifikator_dapat_akses_dashboard_dan_lihat_antrean(): void

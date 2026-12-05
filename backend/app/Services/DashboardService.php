@@ -81,7 +81,7 @@ class DashboardService
                     $itemPerluPerbaikanList[] = [
                         'id_item' => $item->ID_ITEM,
                         'nama_persyaratan' => $item->NAMA_PERSYARATAN,
-                        'catatan' => $berkasTerkini->CATATAN_VERIFIKASI,
+                        'catatan' => $berkasTerkini->CATATAN,
                     ];
                 }
             }
@@ -104,7 +104,7 @@ class DashboardService
                 'nip' => $pegawai->NIP,
                 'unit_kerja' => $pegawai->unitKerja?->NAMA_UNIT,
                 'jabatan' => $pegawai->jabatan?->NAMA_JABATAN,
-                'pangkat_golongan' => $pegawai->pangkatGolongan ? "{$pegawai->pangkatGolongan->NAMA_PANGKAT} ({$pegawai->pangkatGolongan->GOLONGAN})" : null,
+                'pangkat_golongan' => $pegawai->pangkatGolongan ? "{$pegawai->pangkatGolongan->NAMA_PANGKAT} ({$pegawai->pangkatGolongan->GOLONGAN_RUANG})" : null,
             ],
             'tmt_info' => [
                 'tmt_kgb_terakhir' => $tmtTerakhir?->toDateString(),

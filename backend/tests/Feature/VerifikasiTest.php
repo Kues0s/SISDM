@@ -303,9 +303,41 @@ class VerifikasiTest extends TestCase
             'KEPUTUSAN' => 'disetujui',
         ]);
 
-        // U18: TMT pegawai tidak berubah otomatis
+        // TMT pegawai diperbarui ke TMT KGB yang disetujui
         $pegawai = Pengajuan::find($pengajuanId)->pegawai->fresh();
-        $this->assertEquals('2024-02-01', $pegawai->TMT_KGB_TERAKHIR->format('Y-m-d'));
+        $this->assertEquals('2026-02-01', $pegawai->TMT_KGB_TERAKHIR->format('Y-m-d'));
+    }
+
+    public function test_keputusan_setuju_berhasil_tanpa_gaji_pokok_lama(): void
+    {
+        Storage::fake('berkas');
+        $this->loginAsPegawai();
+        $periode = PeriodePengajuan::where('NAMA_PERIODE', 'like', '%KGB%')->firstOrFail();
+
+        $resp = $this->postJson('/api/v1/pengajuan', ['id_periode' => $periode->ID_PERIODE]);
+        $resp->assertStatus(201);
+        $pengajuanId = $resp->json('data.id_pengajuan');
+
+        $items = PersyaratanPengajuan::where('ID_PENGAJUAN', $pengajuanId)->get();
+        foreach ($items as $item) {
+            $this->postJson(
+                "/api/v1/pengajuan/{$pengajuanId}/items/{$item->ID_ITEM}/berkas",
+                ['file' => UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf')]
+            )->assertStatus(201);
+        }
+
+        $this->postJson("/api/v1/pengajuan/{$pengajuanId}/submit")->assertStatus(200);
+
+        $this->mulaiVerifikasiSebagaiVrfk($pengajuanId);
+        $this->verifikasiSemuaBerkasValid($pengajuanId);
+
+        $response = $this->postJson("/api/v1/verifikasi/pengajuan/{$pengajuanId}/keputusan", [
+            'keputusan' => 'disetujui',
+            'catatan' => 'Semua berkas valid tanpa gaji pokok lama.',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('data.status_pengajuan', 'disetujui_verifikator');
     }
 
     public function test_u13_dua_keputusan_bersamaan_satu_saja_sah(): void

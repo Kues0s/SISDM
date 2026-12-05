@@ -26,9 +26,7 @@ class VerifikasiService
      */
     public function mulaiVerifikasi(User $user, Pengajuan $pengajuan): Pengajuan
     {
-        if ($user->pegawai->ID_PEGAWAI === $pengajuan->ID_PEGAWAI) {
-            throw new HttpException(403, 'Verifikator tidak boleh memverifikasi pengajuan sendiri.');
-        }
+        $this->ensureBukanPemilik($user, $pengajuan);
 
         return DB::transaction(function () use ($user, $pengajuan) {
             $pengajuan = Pengajuan::lockForUpdate()->findOrFail($pengajuan->ID_PENGAJUAN);
@@ -47,7 +45,7 @@ class VerifikasiService
                 $pengajuan->ID_PENGAJUAN
             );
 
-            $pemilik = Pegawai::find($pengajuan->ID_PEGAWAI)->user;
+            $pemilik = Pegawai::find($pengajuan->ID_PEGAWAI)?->user;
 
             if ($pemilik) {
                 Notifikasi::create([
@@ -68,21 +66,23 @@ class VerifikasiService
      */
     public function verifikasiBerkas(User $user, DetailBerkas $berkas, string $statusVerifikasi, ?string $catatan): DetailBerkas
     {
-        $berkas->load('persyaratanPengajuan.pengajuan');
+        $berkas->loadMissing('persyaratanPengajuan.pengajuan');
 
-        $pengajuan = $berkas->persyaratanPengajuan->pengajuan;
+        $pengajuan = $berkas->persyaratanPengajuan?->pengajuan;
+
+        if (! $pengajuan) {
+            throw new HttpException(404, 'Pengajuan tidak ditemukan.');
+        }
 
         if ($pengajuan->STATUS_PENGAJUAN !== StatusPengajuan::SEDANG_DIVERIFIKASI->value) {
             throw new HttpException(422, 'Pengajuan tidak dalam status sedang diverifikasi.');
         }
 
-        if ($user->pegawai->ID_PEGAWAI === $pengajuan->ID_PEGAWAI) {
-            throw new HttpException(403, 'Verifikator tidak boleh memverifikasi pengajuan sendiri.');
-        }
+        $this->ensureBukanPemilik($user, $pengajuan);
 
         $maxVersi = DetailBerkas::where('ID_ITEM', $berkas->ID_ITEM)->max('NOMER_VERSI');
 
-        if ($berkas->NOMER_VERSI !== $maxVersi) {
+        if ((int) $berkas->NOMER_VERSI !== (int) $maxVersi) {
             throw new HttpException(422, 'Hanya versi terkini yang dapat diverifikasi.');
         }
 
@@ -109,9 +109,7 @@ class VerifikasiService
      */
     public function buatKeputusan(User $user, Pengajuan $pengajuan, string $keputusan, ?string $catatan): Pengajuan
     {
-        if ($user->pegawai->ID_PEGAWAI === $pengajuan->ID_PEGAWAI) {
-            throw new HttpException(403, 'Verifikator tidak boleh memverifikasi pengajuan sendiri.');
-        }
+        $this->ensureBukanPemilik($user, $pengajuan);
 
         return DB::transaction(function () use ($user, $pengajuan, $keputusan, $catatan) {
             $pengajuan = Pengajuan::lockForUpdate()->findOrFail($pengajuan->ID_PENGAJUAN);
@@ -122,13 +120,13 @@ class VerifikasiService
 
             $pengajuan->load(['periodePengajuan.jenisLayanan', 'persyaratanPengajuan.berkasTerkini', 'detailKgb']);
 
-            $layananId = $pengajuan->periodePengajuan->jenisLayanan->ID_LAYANAN;
+            $layananId = $pengajuan->periodePengajuan?->jenisLayanan?->ID_LAYANAN;
 
             $tahapan = TahapanApproval::where('ID_LAYANAN', $layananId)
                 ->orderBy('URUTAN')
                 ->first();
 
-            if ($user->role->ID_ROLE !== $tahapan->ID_ROLE) {
+            if (! $tahapan || (int) $user->role?->ID_ROLE !== (int) $tahapan->ID_ROLE) {
                 throw new HttpException(403, 'Role tidak sesuai tahapan approval.');
             }
 
@@ -160,12 +158,6 @@ class VerifikasiService
                 if (!empty($berkasMenunggu)) {
                     throw ValidationException::withMessages([
                         'berkas' => 'Semua berkas yang diunggah harus sudah diperiksa sebelum disetujui.',
-                    ]);
-                }
-
-                if (!$pengajuan->detailKgb || !$pengajuan->detailKgb->GAJI_POKOK_LAMA || $pengajuan->detailKgb->GAJI_POKOK_LAMA <= 0) {
-                    throw ValidationException::withMessages([
-                        'gaji_pokok_lama' => 'Gaji pokok lama harus diisi dan lebih dari 0.',
                     ]);
                 }
 
@@ -207,7 +199,7 @@ class VerifikasiService
                 $pengajuan->ID_PENGAJUAN
             );
 
-            $pemilik = Pegawai::find($pengajuan->ID_PEGAWAI)->user;
+            $pemilik = Pegawai::find($pengajuan->ID_PEGAWAI)?->user;
 
             if ($pemilik) {
                 $judulNotif = match ($keputusan) {
@@ -271,5 +263,15 @@ class VerifikasiService
         $perPage = $filters['per_page'] ?? 15;
 
         return $query->paginate($perPage);
+    }
+
+    /**
+     * Pastikan verifikator tidak memverifikasi pengajuan miliknya sendiri.
+     */
+    private function ensureBukanPemilik(User $user, Pengajuan $pengajuan): void
+    {
+        if ($user->pegawai && (int) $user->pegawai->ID_PEGAWAI === (int) $pengajuan->ID_PEGAWAI) {
+            throw new HttpException(403, 'Verifikator tidak boleh memverifikasi pengajuan sendiri.');
+        }
     }
 }

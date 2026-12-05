@@ -294,9 +294,17 @@ class BerkasTest extends TestCase
         $userB->save();
 
         // Login pegawai B, coba download berkas pegawai A
+        $this->flushSession();
         $this->actingAs($userB);
         $response = $this->get("/api/v1/berkas/{$berkasId}/download");
 
         $response->assertStatus(403);
+    }
+
+    public function test_download_berkas_tanpa_login_mengembalikan_401(): void
+    {
+        $response = $this->get('/api/v1/berkas/1/download');
+
+        $response->assertStatus(401);
     }
 }

@@ -39,7 +39,7 @@ class NotifikasiController extends Controller
 
         $notifikasi = Notifikasi::where('ID_NOTIFIKASI', $id)->firstOrFail();
 
-        if ($notifikasi->USER_ID !== $user->USER_ID) {
+        if ((int) $notifikasi->USER_ID !== (int) $user->USER_ID) {
             abort(403, 'Anda tidak memiliki akses terhadap notifikasi ini.');
         }
 

@@ -112,7 +112,7 @@ class UserAdminTest extends TestCase
         $createResponse = $this->postJson('/api/v1/users', [
             'id_pegawai' => $pegawaiA->ID_PEGAWAI,
             'id_role'    => $rolePegawai->ID_ROLE,
-            'username'   => 'user.pegawai.a',
+            'username'   => '87654321',
             'email'      => 'pegawai.a@bnn.go.id',
             'password'   => 'PasswordAwal123!',
         ]);
@@ -137,7 +137,7 @@ class UserAdminTest extends TestCase
         $duplicatePegawaiResponse = $this->postJson('/api/v1/users', [
             'id_pegawai' => $pegawaiA->ID_PEGAWAI,
             'id_role'    => $rolePegawai->ID_ROLE,
-            'username'   => 'user.pegawai.a2',
+            'username'   => '87654322',
             'email'      => 'pegawai.a2@bnn.go.id',
             'password'   => 'PasswordLain123!',
         ]);
@@ -145,7 +145,7 @@ class UserAdminTest extends TestCase
         $duplicatePegawaiResponse->assertStatus(422)
             ->assertJsonValidationErrors(['id_pegawai']);
 
-        // 3. Buat pegawai B, lalu coba gunakan USERNAME yang sama ('user.pegawai.a') -> DITOLAK (422)
+        // 3. Buat pegawai B, lalu coba gunakan USERNAME yang sama ('87654321') -> DITOLAK (422)
         $pegawaiB = Pegawai::create([
             'NIP'              => '199602022020022006',
             'NAMA_PEGAWAI'     => 'Pegawai Uji U01 B',
@@ -159,7 +159,7 @@ class UserAdminTest extends TestCase
         $duplicateUsernameResponse = $this->postJson('/api/v1/users', [
             'id_pegawai' => $pegawaiB->ID_PEGAWAI,
             'id_role'    => $rolePegawai->ID_ROLE,
-            'username'   => 'user.pegawai.a',
+            'username'   => '87654321',
             'email'      => 'pegawai.b@bnn.go.id',
             'password'   => 'PasswordB123!',
         ]);
@@ -197,7 +197,7 @@ class UserAdminTest extends TestCase
         $roleVerifikator = Role::where('KODE_ROLE', 'VRFK')->firstOrFail();
 
         $response = $this->patchJson('/api/v1/users/'.$this->pegawaiUser->USER_ID, [
-            'username' => 'pegawai.baru.updated',
+            'username' => '12345678',
             'email'    => 'fauzi.updated@bnn.go.id',
             'id_role'  => $roleVerifikator->ID_ROLE,
         ]);
@@ -205,7 +205,7 @@ class UserAdminTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'data' => [
-                    'username' => 'pegawai.baru.updated',
+                    'username' => '12345678',
                     'email'    => 'fauzi.updated@bnn.go.id',
                     'id_role'  => $roleVerifikator->ID_ROLE,
                 ],

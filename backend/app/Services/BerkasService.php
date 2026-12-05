@@ -71,6 +71,7 @@ class BerkasService
      */
     public function download(DetailBerkas $berkas, string $disposition = 'inline'): StreamedResponse
     {
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
         $disk = Storage::disk('berkas');
 
         if (!$disk->exists($berkas->FILE_PATH)) {

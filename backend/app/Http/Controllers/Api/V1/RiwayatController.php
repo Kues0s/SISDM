@@ -39,7 +39,7 @@ class RiwayatController extends Controller
         // Pegawai hanya boleh melihat riwayat milik sendiri
         if (! in_array($kodeRole, ['ADMN', 'VRFK'], true)) {
             $pegawaiUser = $user->pegawai;
-            if (! $pegawaiUser || $pegawaiUser->ID_PEGAWAI !== $pegawai->ID_PEGAWAI) {
+            if (! $pegawaiUser || (int) $pegawaiUser->ID_PEGAWAI !== (int) $pegawai->ID_PEGAWAI) {
                 abort(403, 'Anda hanya dapat melihat riwayat jabatan milik sendiri.');
             }
         }
@@ -164,7 +164,7 @@ class RiwayatController extends Controller
         // Pegawai hanya boleh melihat riwayat milik sendiri
         if (! in_array($kodeRole, ['ADMN', 'VRFK'], true)) {
             $pegawaiUser = $user->pegawai;
-            if (! $pegawaiUser || $pegawaiUser->ID_PEGAWAI !== $pegawai->ID_PEGAWAI) {
+            if (! $pegawaiUser || (int) $pegawaiUser->ID_PEGAWAI !== (int) $pegawai->ID_PEGAWAI) {
                 abort(403, 'Anda hanya dapat melihat riwayat pangkat milik sendiri.');
             }
         }

@@ -285,6 +285,7 @@ class PengajuanTest extends TestCase
         $userB->save();
 
         // Login sebagai pegawai B dan akses pengajuan A
+        $this->flushSession();
         $this->actingAs($userB);
         $response = $this->getJson("/api/v1/pengajuan/{$pengajuanIdA}");
 
@@ -293,6 +294,7 @@ class PengajuanTest extends TestCase
 
     public function test_u14_duplikat_pengajuan_tmt_sama_ditolak(): void
     {
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
         Storage::fake('berkas');
 
         $user = $this->loginAsPegawai();
